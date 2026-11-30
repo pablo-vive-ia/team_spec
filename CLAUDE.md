@@ -90,6 +90,8 @@ All JS-generated HTML uses these variables in inline styles — never hardcode `
 
 ### Planificación — eliminada (2026-11-30)
 
+✅ **Aplicado en Supabase el 2026-11-30** (corrido por el usuario en el SQL Editor, después del deploy de `221d5b3`). Verificado por SQL: `tasks` no existe, 0 `status_log` de tareas, sin la policy `admin insert status_log`, `tasks` fuera de la publicación realtime; el resto de `status_log` (1.219) y `tickets` (3.717) intactos.
+
 Pedido explícito del usuario: "eliminar todo sobre Planificación (tablas, código, etc.)", **sin backup** (confirmado al preguntarle). Se sacó del frontend todo el módulo (tab, render, modal, handlers, exports, estado, `D.tasks`, carga y canal realtime). De `schema.sql` se sacaron la tabla `tasks`, sus índices y policies, y el bloque "HISTORIAL DE TAREAS"; en su lugar quedó el bloque **"ELIMINACIÓN DEL MÓDULO PLANIFICACIÓN"** (idempotente) que borra los `status_log` con `entity_type='task'`, la policy `admin insert status_log` (solo existía para el historial de tareas; n8n escribe con `service_role`), saca `tasks` de la publicación realtime y hace `DROP TABLE public.tasks`. El valor `'task'` del enum `entity_type` queda (Postgres no quita valores de un enum sin recrear el tipo; sin filas que lo usen es inocuo).
 
 - **⚠️ Orden de aplicación:** primero el deploy del frontend nuevo, **después** el SQL. Al revés, el `index.html` viejo falla en `loadAll()` al pedir `tasks` y muestra "Error de conexión" a todos.
