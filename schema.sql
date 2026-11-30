@@ -83,19 +83,6 @@ CREATE TABLE IF NOT EXISTS orders (
   updated_at timestamptz DEFAULT now()
 );
 
-CREATE TABLE IF NOT EXISTS tasks (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  title text NOT NULL,
-  description text,
-  assignee text,
-  team team_name NOT NULL DEFAULT 'netTime',
-  priority text NOT NULL DEFAULT 'media',
-  status text NOT NULL DEFAULT 'pendiente',
-  due_date date,
-  created_at timestamptz DEFAULT now(),
-  updated_at timestamptz DEFAULT now()
-);
-
 CREATE TABLE IF NOT EXISTS status_log (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   entity_type entity_type NOT NULL,
@@ -131,20 +118,15 @@ DO $$ BEGIN
   ALTER PUBLICATION supabase_realtime ADD TABLE status_log;
 EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
-DO $$ BEGIN
-  ALTER PUBLICATION supabase_realtime ADD TABLE tasks;
-EXCEPTION WHEN duplicate_object THEN NULL; END $$;
-
 -- RLS — habilitar en todas las tablas
 ALTER TABLE projects    ENABLE ROW LEVEL SECURITY;
 ALTER TABLE installations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE tickets     ENABLE ROW LEVEL SECURITY;
 ALTER TABLE orders      ENABLE ROW LEVEL SECURITY;
 ALTER TABLE status_log  ENABLE ROW LEVEL SECURITY;
-ALTER TABLE tasks       ENABLE ROW LEVEL SECURITY;
 
 -- POLICIES — lectura pública (anon key); escritura solo via service_role (n8n)
--- Excepciones: tasks e installations permiten escritura desde el frontend (CRUD manual)
+-- Excepción: installations permite escritura desde el frontend (CRUD manual)
 DO $$ BEGIN
   CREATE POLICY "lectura publica" ON projects FOR SELECT USING (true);
 EXCEPTION WHEN duplicate_object THEN NULL; END $$;
@@ -175,22 +157,6 @@ EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
 DO $$ BEGIN
   CREATE POLICY "lectura publica" ON status_log FOR SELECT USING (true);
-EXCEPTION WHEN duplicate_object THEN NULL; END $$;
-
-DO $$ BEGIN
-  CREATE POLICY "lectura publica" ON tasks FOR SELECT USING (true);
-EXCEPTION WHEN duplicate_object THEN NULL; END $$;
-
-DO $$ BEGIN
-  CREATE POLICY "escritura interna" ON tasks FOR INSERT WITH CHECK (true);
-EXCEPTION WHEN duplicate_object THEN NULL; END $$;
-
-DO $$ BEGIN
-  CREATE POLICY "actualizacion interna" ON tasks FOR UPDATE USING (true);
-EXCEPTION WHEN duplicate_object THEN NULL; END $$;
-
-DO $$ BEGIN
-  CREATE POLICY "eliminacion interna" ON tasks FOR DELETE USING (true);
 EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
 -- ============================================================
@@ -229,15 +195,9 @@ EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
 -- ============================================================
 -- AUTH Y ROLES — PARTE 1 (ADITIVA)  ✅ aplicada 2026-09-03
--- Base del módulo de Planificación + control de acceso por rol.
+-- Control de acceso por rol.
 -- No modifica ninguna policy existente: es seguro correrla sola.
 -- ============================================================
-
--- Campo "próximo paso" de las tareas
-ALTER TABLE public.tasks ADD COLUMN IF NOT EXISTS next_step text;
-
-CREATE INDEX IF NOT EXISTS idx_tasks_due_date ON public.tasks(due_date);
-CREATE INDEX IF NOT EXISTS idx_tasks_assignee ON public.tasks(assignee);
 
 -- Perfiles: un rol por usuario de Supabase Auth
 CREATE TABLE IF NOT EXISTS public.profiles (
@@ -289,7 +249,7 @@ SELECT u.id, u.email, split_part(u.email,'@',1), 'viewer'
 
 -- Helper de rol usado por las policies de escritura.
 -- SECURITY DEFINER => corre como owner => bypassea el RLS de profiles, así que
--- se puede invocar dentro de las policies de tasks/installations sin recursión.
+-- se puede invocar dentro de las policies de installations sin recursión.
 -- SET search_path es obligatorio: sin él, la función es secuestrable.
 CREATE OR REPLACE FUNCTION public.is_admin()
 RETURNS boolean
@@ -351,16 +311,6 @@ CREATE POLICY "admin insert"       ON public.installations FOR INSERT TO authent
 CREATE POLICY "admin update"       ON public.installations FOR UPDATE TO authenticated USING (public.is_admin()) WITH CHECK (public.is_admin());
 CREATE POLICY "admin delete"       ON public.installations FOR DELETE TO authenticated USING (public.is_admin());
 
--- Tasks: idem
-DROP POLICY IF EXISTS "lectura publica"       ON public.tasks;
-DROP POLICY IF EXISTS "escritura interna"     ON public.tasks;
-DROP POLICY IF EXISTS "actualizacion interna" ON public.tasks;
-DROP POLICY IF EXISTS "eliminacion interna"   ON public.tasks;
-CREATE POLICY "read authenticated" ON public.tasks FOR SELECT TO authenticated USING (true);
-CREATE POLICY "admin insert"       ON public.tasks FOR INSERT TO authenticated WITH CHECK (public.is_admin());
-CREATE POLICY "admin update"       ON public.tasks FOR UPDATE TO authenticated USING (public.is_admin()) WITH CHECK (public.is_admin());
-CREATE POLICY "admin delete"       ON public.tasks FOR DELETE TO authenticated USING (public.is_admin());
-
 COMMIT;
 
 
@@ -387,28 +337,27 @@ COMMIT;
 -- CREATE POLICY "anon insert installations" ON public.installations FOR INSERT TO anon WITH CHECK (true);
 -- CREATE POLICY "anon update installations" ON public.installations FOR UPDATE TO anon USING (true) WITH CHECK (true);
 -- CREATE POLICY "anon delete installations" ON public.installations FOR DELETE TO anon USING (true);
--- DROP POLICY IF EXISTS "read authenticated" ON public.tasks;
--- DROP POLICY IF EXISTS "admin insert" ON public.tasks;
--- DROP POLICY IF EXISTS "admin update" ON public.tasks;
--- DROP POLICY IF EXISTS "admin delete" ON public.tasks;
--- CREATE POLICY "lectura publica"       ON public.tasks FOR SELECT USING (true);
--- CREATE POLICY "escritura interna"     ON public.tasks FOR INSERT WITH CHECK (true);
--- CREATE POLICY "actualizacion interna" ON public.tasks FOR UPDATE USING (true);
--- CREATE POLICY "eliminacion interna"   ON public.tasks FOR DELETE USING (true);
 -- COMMIT;
 
 
 -- ============================================================
--- HISTORIAL DE TAREAS   ✅ aplicada 2026-09-03
+-- ELIMINACIÓN DEL MÓDULO PLANIFICACIÓN   (2026-11-30)
 -- ============================================================
--- status_log ya existía (projects/orders/installations, escrito por n8n con
--- service_role). Acá se habilita para que el frontend (admin autenticado)
--- también pueda loguear cambios de estado de tareas.
+-- Pedido explícito del usuario: borrar Planificación entera (código + tablas),
+-- sin backup. Reemplaza al bloque "HISTORIAL DE TAREAS" (2026-09-03), que
+-- habilitaba al frontend a escribir en status_log solo para el historial de
+-- tareas — esa policy ya no tiene uso y se retira (menos superficie de escritura;
+-- n8n escribe status_log con service_role, que no depende de policies).
+-- Idempotente: seguro de re-ejecutar.
+--
+-- El valor 'task' del enum entity_type queda en la base: Postgres no permite
+-- quitar valores de un enum sin recrear el tipo, y sin filas que lo usen es inocuo.
+
+DELETE FROM public.status_log WHERE entity_type::text = 'task';
+DROP POLICY IF EXISTS "admin insert status_log" ON public.status_log;
 
 DO $$ BEGIN
-  ALTER TYPE entity_type ADD VALUE IF NOT EXISTS 'task';
-EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+  ALTER PUBLICATION supabase_realtime DROP TABLE public.tasks;
+EXCEPTION WHEN undefined_object OR undefined_table THEN NULL; END $$;
 
-DROP POLICY IF EXISTS "admin insert status_log" ON public.status_log;
-CREATE POLICY "admin insert status_log" ON public.status_log
-  FOR INSERT TO authenticated WITH CHECK (public.is_admin());
+DROP TABLE IF EXISTS public.tasks;

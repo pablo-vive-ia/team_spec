@@ -46,6 +46,12 @@
       --row-b:     rgba(255,255,255,0.04);
       --pill-br:   rgba(255,255,255,0.07);
       --font-mono: 'Geist Mono', monospace;
+      /* Paleta categórica (skill dataviz, validada con validate_palette.js en
+         dark y light). El ORDEN c1→c8 es el mecanismo anti-daltonismo: los
+         pares adyacentes en ese orden se distinguen; mezclados, no siempre. */
+      --c1: #338ced; --c2: #e76624; --c3: #00a888; --c4: #d28e05;
+      --c5: #e24d8b; --c6: #0aac23; --c7: #9887ef; --c8: #eb6263;
+      --c-none: #5B6B7E;
     }
 
     body {
@@ -173,6 +179,9 @@
 
     /* ── LIGHT MODE ─────────────────────────────────────────────── */
     body.light {
+      --c1: #257de0; --c2: #f47230; --c3: #00b894; --c4: #f2a600;
+      --c5: #ee7fac; --c6: #008a17; --c7: #6a4ce2; --c8: #ec4647;
+      --c-none: #A3B1C2;
       --bg:     #F1F5F9;
       --s1:     rgba(0,0,0,0.035);
       --s2:     rgba(0,0,0,0.06);
@@ -237,6 +246,136 @@
     body.light .sticky-bar {
       background: rgba(241,245,249,0.95);
     }
+
+    /* ── Resumen ────────────────────────────────────────────────────── */
+    .rs-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+    .rs-h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; color: var(--t1); margin-top: 4px; line-height: 1.1; }
+    .rs-sub { font-size: 12px; color: var(--t3); margin-top: 5px; }
+    .rs-sync { display: flex; align-items: center; gap: 7px; font-size: 11px; color: var(--t3); font-family: var(--font-mono); }
+    .rs-sync .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); box-shadow: 0 0 8px rgba(16,185,129,0.5); }
+    .rs-card { border-radius: 16px; overflow: hidden; margin-bottom: 18px; }
+    .rs-head { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--card-b); }
+    .rs-tag { width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .rs-title { font-size: 14px; font-weight: 700; color: var(--t1); }
+    .rs-hint { font-size: 11px; color: var(--t3); margin-top: 1px; }
+    .rs-link { margin-left: auto; border: 1px solid var(--pill-br); background: transparent; color: var(--t2); font-size: 11px; font-weight: 600; font-family: inherit; padding: 5px 11px; border-radius: 8px; cursor: pointer; transition: all .15s; }
+    .rs-link:hover { color: var(--t1); border-color: var(--b2); background: var(--row-b); }
+    .rs-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+    .rs-kpi { padding: 16px 20px; border-right: 1px solid var(--card-b); min-width: 0; }
+    .rs-kpi:last-child { border-right: none; }
+    .rs-kpi.click { cursor: pointer; transition: background .15s; }
+    .rs-kpi.click:hover { background: var(--row-b); }
+    .rs-kpi .l { font-size: 9.5px; letter-spacing: .1em; font-weight: 700; color: var(--t3); }
+    .rs-kpi .v { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; margin-top: 9px; color: var(--t1); }
+    .rs-kpi .s { font-size: 11px; color: var(--t3); margin-top: 7px; line-height: 1.35; }
+    .rs-pane { padding: 16px 20px 18px; min-width: 0; }
+    .rs-pane-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .rs-pane-t { font-size: 12px; font-weight: 700; color: var(--t1); }
+    .rs-pane-s { font-size: 10.5px; color: var(--t3); margin-top: 2px; }
+    .rs-empty { padding: 28px 0; text-align: center; color: var(--t3); font-size: 11px; }
+    @media (max-width: 1000px) {
+      .rs-kpi { border-bottom: 1px solid var(--card-b); }
+    }
+    /* Donut (torta) genérico */
+    .rs-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--card-b); }
+    .rs-grid2 > .rs-pane:nth-child(2n) { border-left: 1px solid var(--card-b); }
+    .rs-grid2 > .rs-pane:nth-child(n+3) { border-top: 1px solid var(--card-b); }
+    @media (max-width: 1000px) {
+      .rs-grid2 { grid-template-columns: 1fr; }
+      .rs-grid2 > .rs-pane:nth-child(2n) { border-left: none; }
+      .rs-grid2 > .rs-pane + .rs-pane { border-top: 1px solid var(--card-b); }
+    }
+    .dn { display: flex; align-items: center; gap: 22px; }
+    .dn-fig { position: relative; width: 168px; height: 168px; flex-shrink: 0; }
+    .dn-fig svg { display: block; }
+    .dn-arc { transition: stroke-width .15s ease, opacity .15s ease; cursor: pointer; }
+    .dn-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; padding: 0 30px; }
+    .dn-center .v { font-size: 24px; font-weight: 800; letter-spacing: -0.03em; color: var(--t1); line-height: 1; }
+    .dn-center .l { font-size: 10.5px; font-weight: 600; color: var(--t3); margin-top: 4px; line-height: 1.2; max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dn-center .p { font-size: 10px; color: var(--t3); margin-top: 1px; font-family: var(--font-mono); min-height: 12px; }
+    .dn-leg { flex: 1; min-width: 0; max-width: 380px; display: flex; flex-direction: column; gap: 1px; }
+    .dn-row { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto 38px; align-items: center; gap: 9px; padding: 5px 7px; border-radius: 7px; font-size: 12px; transition: background .12s; }
+    .dn-row:hover, .dn-row.hl { background: var(--row-b); }
+    .dn-row.click { cursor: pointer; }
+    .dn-row i { width: 10px; height: 10px; border-radius: 3px; }
+    .dn-row .n { color: var(--t2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dn-row .v { font-family: var(--font-mono); font-weight: 700; color: var(--t1); font-size: 11.5px; }
+    .dn-row .p { font-family: var(--font-mono); color: var(--t3); font-size: 10.5px; text-align: right; }
+    @media (max-width: 560px) { .dn { flex-direction: column; align-items: stretch; } .dn-fig { margin: 0 auto; } }
+    /* Operaciones */
+    .rs-ops-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .rs-ops { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .rs-op { display: flex; align-items: center; gap: 12px; padding: 13px 15px; border-radius: 12px; background: var(--s1); border: 1px solid var(--b1); transition: border-color .15s, background .15s; }
+    .rs-op.click { cursor: pointer; }
+    .rs-op:hover { border-color: var(--b2); background: var(--row-b); }
+    .rs-op .ic { width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center; background: var(--row-b); color: var(--t2); flex-shrink: 0; }
+    .rs-op .v { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; color: var(--t1); line-height: 1; }
+    .rs-op .l { font-size: 10.5px; color: var(--t3); margin-top: 3px; }
+    .rs-moves { border-radius: 14px; padding: 14px 16px; }
+    /* Tooltip de gráficos */
+    #viz-tip {
+      position: fixed; top: 0; left: 0; z-index: 300; pointer-events: none; opacity: 0;
+      padding: 6px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 600; white-space: nowrap;
+      background: #0B0E16; color: #F0F6FF; border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4); transition: opacity .1s;
+    }
+    body.light #viz-tip { background: #0F172A; }
+
+    /* ── Desplegable multi-selección (filtros de Tickets) ───────────── */
+    .msel { position: relative; }
+    .msel-btn {
+      display: flex; align-items: center; gap: 7px; padding: 5px 10px 5px 11px;
+      border-radius: 9px; border: 1px solid var(--pill-br); background: var(--s1);
+      color: var(--t2); font-size: 11px; font-weight: 600; font-family: inherit;
+      cursor: pointer; white-space: nowrap; transition: border-color .15s, background .15s;
+    }
+    .msel-btn:hover { border-color: var(--b2); }
+    .msel-btn:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+    .msel-btn.on { border-color: rgba(59,107,247,0.45); background: rgba(59,107,247,0.12); color: var(--t1); }
+    .msel-btn .k { font-size: 9.5px; font-weight: 700; letter-spacing: .08em; color: var(--t3); }
+    .msel-btn .v { max-width: 170px; overflow: hidden; text-overflow: ellipsis; }
+    .msel-btn .n {
+      min-width: 17px; height: 17px; padding: 0 5px; border-radius: 99px; background: var(--acc);
+      color: #fff; font-size: 9.5px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .msel-btn svg { color: var(--t3); transition: transform .15s; }
+    .msel.open .msel-btn { border-color: rgba(59,107,247,0.55); }
+    .msel.open .msel-btn svg { transform: rotate(180deg); }
+    .msel-panel {
+      position: absolute; top: calc(100% + 6px); left: 0; z-index: 80;
+      min-width: 250px; max-width: 340px; display: flex; flex-direction: column;
+      background: #171b27; border: 1px solid var(--b2); border-radius: 12px;
+      box-shadow: 0 18px 48px rgba(0,0,0,0.5); overflow: hidden; animation: mselIn .12s ease;
+    }
+    body.light .msel-panel { background: #FFFFFF; box-shadow: 0 18px 48px rgba(15,23,42,0.16); }
+    @keyframes mselIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+    .msel-search { padding: 8px 8px 4px; }
+    .msel-search input {
+      width: 100%; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--b1);
+      background: var(--row-b); color: var(--t1); font-size: 12px; font-family: inherit; outline: none;
+    }
+    .msel-search input:focus { border-color: rgba(59,107,247,0.45); }
+    .msel-list { max-height: 290px; overflow-y: auto; padding: 4px; }
+    .msel-opt {
+      display: flex; align-items: center; gap: 9px; padding: 7px 9px; border-radius: 8px;
+      cursor: pointer; font-size: 12px; color: var(--t2); user-select: none;
+    }
+    .msel-opt:hover { background: var(--row-b); color: var(--t1); }
+    .msel-opt.on { color: var(--t1); font-weight: 600; }
+    .msel-opt.zero { opacity: .5; }
+    .msel-opt input { accent-color: var(--acc); width: 14px; height: 14px; margin: 0; cursor: pointer; flex-shrink: 0; }
+    .msel-opt .d { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .msel-opt .t { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .msel-opt .c { font-family: var(--font-mono); font-size: 10.5px; color: var(--t3); }
+    .msel-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 10px; border-top: 1px solid var(--b1); font-size: 10px; color: var(--t3);
+    }
+    .msel-foot button {
+      border: none; background: transparent; color: var(--acc); font-size: 11px; font-weight: 700;
+      font-family: inherit; cursor: pointer; padding: 2px 4px;
+    }
+    .msel-foot button:disabled { color: var(--t3); opacity: .5; cursor: default; }
 
     /* Gate de login: oculta la app hasta que haya sesion validada.
        Va en CSS (no en JS) para que no haya flash del dashboard vacio
@@ -363,7 +502,6 @@
         <button id="nav-instalaciones" onclick="switchSection('instalaciones')" class="nav-btn" style="padding:11px 16px;font-size:11px;font-weight:500;letter-spacing:0.07em;white-space:nowrap;position:relative;background:transparent;border:none;cursor:pointer;font-family:inherit;transition:color 0.15s;color:var(--t3)">INSTALACIONES</button>
         <button id="nav-tickets"       onclick="switchSection('tickets')"       class="nav-btn" style="padding:11px 16px;font-size:11px;font-weight:500;letter-spacing:0.07em;white-space:nowrap;position:relative;background:transparent;border:none;cursor:pointer;font-family:inherit;transition:color 0.15s;color:var(--t3)">TICKETS</button>
         <button id="nav-pedidos"       onclick="switchSection('pedidos')"       class="nav-btn" style="padding:11px 16px;font-size:11px;font-weight:500;letter-spacing:0.07em;white-space:nowrap;position:relative;background:transparent;border:none;cursor:pointer;font-family:inherit;transition:color 0.15s;color:var(--t3)">PEDIDOS</button>
-        <button id="nav-tareas"        onclick="switchSection('tareas')"        class="nav-btn" style="padding:11px 16px;font-size:11px;font-weight:500;letter-spacing:0.07em;white-space:nowrap;position:relative;background:transparent;border:none;cursor:pointer;font-family:inherit;transition:color 0.15s;color:var(--t3)">PLANIFICACIÓN</button>
         <button id="nav-actividades"   onclick="switchSection('actividades')"   class="nav-btn" style="padding:11px 16px;font-size:11px;font-weight:500;letter-spacing:0.07em;white-space:nowrap;position:relative;background:transparent;border:none;cursor:pointer;font-family:inherit;transition:color 0.15s;color:var(--t3)">ACTIVIDADES EQUIPO</button>
         <button id="nav-historial"     onclick="switchSection('historial')"     class="nav-btn" style="padding:11px 16px;font-size:11px;font-weight:500;letter-spacing:0.07em;white-space:nowrap;position:relative;background:transparent;border:none;cursor:pointer;font-family:inherit;transition:color 0.15s;color:var(--t3)">HISTORIAL</button>
       </div>
@@ -392,20 +530,16 @@
 
     let activeSection      = 'resumen';
     let filterClient       = '';
-    let activeTaskStatus   = 'Todos';
-    let activeTaskAssignee = 'Todos';
-    let taskWeekOffset     = 0;   // 0 = semana actual, -1 anterior, +1 siguiente
-    let taskView           = localStorage.getItem('spec-task-view') || 'tablero';
-    let taskGroupBy        = localStorage.getItem('spec-task-group') || 'assignee'; // 'assignee' | 'priority' — solo aplica a la vista Tablero
     let activeProjectGroup  = 'Todos';
     let activeProjectScope  = 'activos'; // 'activos' | 'todos' — completado/cancelado nunca se muestran
-    let activeTicketProduct = 'Todos';
-    let activeTicketGroup   = 'Todos';
+    // Filtros de Tickets: desplegables multi-selección. Array vacío = sin filtrar
+    // ("Todos"). Aplican a TODA la sección (KPIs, tablas de análisis y tabla
+    // principal). No se resetean en switchSection, igual que el período.
+    let ticketFacets        = { product:[], status:[], nivel:[], owner:[] };
+    let openMsel            = null; // key del desplegable abierto (sobrevive a los re-render)
     let activeTicketPeriod  = 'mes';
     let ticketDateFrom      = ''; // 'YYYY-MM-DD' — solo aplica cuando activeTicketPeriod === 'rango'
     let ticketDateTo        = '';
-    let activeTicketNivel   = 'Todos';
-    let activeTicketStatus  = 'Todos';
     let activeTicketScope   = 'abiertos'; // 'abiertos' | 'cerrados' | 'todos' — default abiertos+nuevos
     let filterTicketClient  = '';
     let filterPedidoClient  = '';
@@ -416,13 +550,12 @@
     let activeActPeriod   = 'mes';
     let actSortField      = 'log_date';
     let actSortDir        = 'desc';
-    let D = { projects:[], installations:[], tickets:[], orders:[], log:[], tasks:[], activities:[] };
+    let D = { projects:[], installations:[], tickets:[], orders:[], log:[], activities:[] };
     let sortState = {
       proyectos:     { col: 'progress_pct', dir: -1 },
       pedidos:       { col: 'progress_pct', dir: -1 },
       tickets:       { col: null,           dir:  1 },
       instalaciones: { col: null,           dir:  1 },
-      tareas:        { col: null,           dir:  1 },
     };
 
     const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
@@ -491,18 +624,17 @@
 
     async function loadAll(animated = false) {
       const opts = { ascending: false };
-      const [p,i,t,o,l,tk,ac] = await Promise.all([
+      const [p,i,t,o,l,ac] = await Promise.all([
         fetchAllPaged(() => sb.from('projects').select('*').order('updated_at',opts)),
         fetchAllPaged(() => sb.from('installations').select('*').order('updated_at',opts)),
         fetchAllPaged(() => sb.from('tickets').select('*').not('group_name','ilike','%pedido%').order('updated_at',opts)),
         fetchAllPaged(() => sb.from('orders').select('*').order('updated_at',opts)),
         sb.from('status_log').select('*').order('created_at',opts).limit(200), // acotado a propósito: feed de "últimos movimientos", no paginar
-        fetchAllPaged(() => sb.from('tasks').select('*').order('created_at',opts)),
         fetchAllPaged(() => sb.from('team_activities').select('*').order('log_date',opts)),
       ]);
-      const err = [p,i,t,o,l,tk,ac].find(r => r.error);
+      const err = [p,i,t,o,l,ac].find(r => r.error);
       if (err?.error) { console.error(err.error); showError(err.error.message); return; }
-      D = { projects:p.data||[], installations:i.data||[], tickets:t.data||[], orders:o.data||[], log:l.data||[], tasks:tk.data||[], activities:ac.data||[] };
+      D = { projects:p.data||[], installations:i.data||[], tickets:t.data||[], orders:o.data||[], log:l.data||[], activities:ac.data||[] };
       render(animated);
     }
 
@@ -583,7 +715,7 @@
     function subscribeRealtime() {
       rtChannels.forEach(c => sb.removeChannel(c));
       rtChannels.length = 0;
-      ['projects','installations','tickets','orders','status_log','tasks','team_activities'].forEach(table => {
+      ['projects','installations','tickets','orders','status_log','team_activities'].forEach(table => {
         const ch = sb.channel(`rt_${table}`)
           .on('postgres_changes', { event:'*', schema:'public', table }, () => loadAll())
           .subscribe(status => {
@@ -614,10 +746,7 @@
       filterPedidoClient  = '';
       activeProjectGroup  = 'Todos';
       activeProjectScope  = 'activos';
-      activeTaskStatus    = 'Todos';
-      activeTaskAssignee  = 'Todos';
-      taskWeekOffset      = 0;
-      activeTicketProduct = 'Todos';
+      openMsel            = null;
       activeTicketScope   = 'abiertos';
       activeActUser       = 'Todos';
       activeActCategory   = 'Todos';
@@ -646,7 +775,6 @@
         tickets:       renderTickets,
         pedidos:       renderPedidos,
         historial:     renderHistorial,
-        tareas:        renderTareas,
         actividades:   renderActividadesEquipo,
       };
       el.innerHTML = (map[activeSection] || renderResumen)();
@@ -670,34 +798,337 @@
     }
 
     // ── SECCIÓN: RESUMEN ───────────────────────────────────────────────
+    // Tablero ejecutivo del mes en curso (rediseño 2026-11-30, pedido explícito:
+    // "más profesional, métricas principalmente de tickets del mes y actividades
+    // del equipo"). Proyectos/pedidos/instalaciones quedan como fila secundaria.
+    // Las comparaciones contra el mes anterior usan el MISMO TRAMO de días
+    // (1→hoy vs 1→mismo día del mes anterior): comparar un mes parcial contra
+    // uno completo daría siempre una caída engañosa.
+    const MONTHS_ES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+    function isoDay(d) {
+      return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    }
+    function monthWindow() {
+      const n = new Date();
+      const start     = new Date(n.getFullYear(), n.getMonth(), 1);
+      const prevStart = new Date(n.getFullYear(), n.getMonth()-1, 1);
+      const prevDays  = new Date(n.getFullYear(), n.getMonth(), 0).getDate();
+      const prevEnd   = new Date(n.getFullYear(), n.getMonth()-1, Math.min(n.getDate(), prevDays), 23, 59, 59, 999);
+      const daysInMonth = new Date(n.getFullYear(), n.getMonth()+1, 0).getDate();
+      return { now:n, start, prevStart, prevEnd, daysInMonth, today:n.getDate(),
+               label: MONTHS_ES[n.getMonth()], prevLabel: MONTHS_ES[prevStart.getMonth()], year:n.getFullYear() };
+    }
+    function isAltaPrio(t) {
+      const p = (t.priority||'').toLowerCase();
+      return p.startsWith('1') || p.includes('alta') || p.includes('high') || p.includes('urgent');
+    }
+    function isStaleTicket(t) {
+      const days = t.last_contact_at ? (Date.now() - new Date(t.last_contact_at)) / 86400000 : 999;
+      return days > 5;
+    }
+    // Delta neutro (sin rojo/verde: más tickets no es "bueno" ni "malo" per se).
+    function deltaHtml(cur, prev, prevLabel) {
+      if (!prev) return `<span style="color:var(--t3)">sin dato de ${prevLabel} para comparar</span>`;
+      const pct = Math.round((cur - prev) / prev * 100);
+      const arrow = pct > 0 ? '▲' : pct < 0 ? '▼' : '＝';
+      return `<span style="color:var(--t2);font-weight:700">${arrow} ${pct > 0 ? '+' : ''}${pct}%</span> <span style="color:var(--t3)">vs mismo tramo de ${prevLabel}</span>`;
+    }
+    function rsKpi({ label, value, sub, onclick = '', alert = false, mono = false }) {
+      const num = typeof value === 'number' ? value : NaN;
+      const valHtml = !isNaN(num) ? `<span data-count="${num}">${num}</span>` : value;
+      return `
+        <div class="rs-kpi${onclick ? ' click' : ''}" ${onclick ? `onclick="${onclick}" role="button" tabindex="0"` : ''}>
+          <div class="l">${label}</div>
+          <div class="v" style="${alert ? 'color:var(--danger)' : ''}${mono ? ';font-family:var(--font-mono);letter-spacing:-0.02em' : ''}">${alert ? `<span style="font-size:15px;vertical-align:middle;margin-right:6px">⚠</span>` : ''}${valHtml}</div>
+          <div class="s">${sub}</div>
+        </div>`;
+    }
+    // Torta (donut) genérica: SVG con stroke-dasharray, hover que resalta el
+    // segmento y cambia el centro, leyenda con valor y % (la identidad nunca
+    // depende solo del color). Máx. 8 segmentos: el resto se pliega en "Otros".
+    // rows: [{ label, value, color, display?, link? }] — `link` = índice para
+    // goTicketsWith(linkKey, link) al clickear la fila de la leyenda.
+    window._dn = {};
+    function donut(id, rows, { centerValue, centerLabel, fmt = v => v, linkKey = null, unit = '' }) {
+      const total = rows.reduce((a, r) => a + r.value, 0);
+      if (!total) return '<div class="rs-empty">Sin datos este mes</div>';
+      const R = 64, SW = 24, C = 84, CIRC = 2 * Math.PI * R, GAP = rows.length > 1 ? 2.5 : 0;
+      let acc = 0;
+      const segs = rows.map(r => {
+        const len = r.value / total * CIRC;
+        const seg = { ...r, pct: Math.round(r.value / total * 100),
+          dash: `${Math.max(len - GAP, 0.01)} ${CIRC - Math.max(len - GAP, 0.01)}`, off: -acc };
+        acc += len;
+        return seg;
+      });
+      window._dn[id] = { center: [centerValue, centerLabel],
+        segs: segs.map(g => [g.display ?? fmt(g.value), g.label, `${g.pct}%${unit ? ' · ' + unit : ''}`]) };
+      return `
+        <div class="dn" data-dn="${id}">
+          <div class="dn-fig">
+            <svg viewBox="0 0 168 168" width="168" height="168" role="img" aria-label="${esc(centerLabel)}">
+              <g transform="rotate(-90 ${C} ${C})">
+                ${segs.map((g, i) => `<circle class="dn-arc" data-i="${i}" cx="${C}" cy="${C}" r="${R}" fill="none" stroke="${g.color}" stroke-width="${SW}" stroke-dasharray="${g.dash}" stroke-dashoffset="${g.off}" onmouseenter="dnHover('${id}',${i})" onmouseleave="dnLeave('${id}')"${g.link != null && linkKey ? ` onclick="goTicketsWith('${linkKey}',${g.link})"` : ''}></circle>`).join('')}
+              </g>
+            </svg>
+            <div class="dn-center"><span class="v">${esc(String(centerValue))}</span><span class="l">${esc(centerLabel)}</span><span class="p"></span></div>
+          </div>
+          <div class="dn-leg">
+            ${segs.map((g, i) => `
+              <div class="dn-row${g.link != null && linkKey ? ' click' : ''}" data-i="${i}" onmouseenter="dnHover('${id}',${i})" onmouseleave="dnLeave('${id}')"${g.link != null && linkKey ? ` onclick="goTicketsWith('${linkKey}',${g.link})" title="Ver en Tickets"` : ''}>
+                <i style="background:${g.color}"></i><span class="n">${esc(g.label)}</span><span class="v">${g.display ?? fmt(g.value)}</span><span class="p">${g.pct}%</span>
+              </div>`).join('')}
+          </div>
+        </div>`;
+    }
+    window.dnHover = function(id, i) {
+      const root = document.querySelector(`[data-dn="${id}"]`), d = window._dn[id];
+      if (!root || !d) return;
+      root.querySelectorAll('.dn-arc').forEach(a => {
+        const on = +a.dataset.i === i;
+        a.style.opacity = on ? '1' : '0.28';
+        a.style.strokeWidth = on ? '30' : '24';
+      });
+      root.querySelectorAll('.dn-row').forEach(r => r.classList.toggle('hl', +r.dataset.i === i));
+      const [v, l, p] = d.segs[i];
+      root.querySelector('.dn-center .v').textContent = v;
+      root.querySelector('.dn-center .l').textContent = l;
+      root.querySelector('.dn-center .p').textContent = p;
+    };
+    window.dnLeave = function(id) {
+      const root = document.querySelector(`[data-dn="${id}"]`), d = window._dn[id];
+      if (!root || !d) return;
+      root.querySelectorAll('.dn-arc').forEach(a => { a.style.opacity = '1'; a.style.strokeWidth = '24'; });
+      root.querySelectorAll('.dn-row').forEach(r => r.classList.remove('hl'));
+      root.querySelector('.dn-center .v').textContent = d.center[0];
+      root.querySelector('.dn-center .l').textContent = d.center[1];
+      root.querySelector('.dn-center .p').textContent = '';
+    };
+    // Top N + "Otros" (gris) para que la torta nunca pase de 8 segmentos.
+    function foldOthers(rows, max = 8) {
+      if (rows.length <= max) return rows;
+      const keep = rows.slice(0, max - 1);
+      const rest = rows.slice(max - 1).reduce((a, r) => a + r.value, 0);
+      return [...keep, { label: `Otros (${rows.length - max + 1})`, value: rest, color: 'var(--c-none)' }];
+    }
+    // Estado del ticket → 5 grupos legibles para la torta del mes.
+    const TICKET_STATE_GROUPS = [
+      { key:'nuevo',     label:'Nuevos',                   color:'var(--c2)' },
+      { key:'abierto',   label:'Abiertos',                 color:'var(--c1)' },
+      { key:'pendiente', label:'Pendientes',               color:'var(--c4)' },
+      { key:'resuelto',  label:'Resueltos',                color:'var(--c6)' },
+      { key:'sincont',   label:'Cerrados sin continuidad', color:'var(--c-none)' },
+    ];
+    function ticketStateGroup(t) {
+      const st = (t.status || '').toLowerCase();
+      if (st.includes('sin continuidad')) return 'sincont';
+      if (st.includes('nuevo') || st === 'new') return 'nuevo';
+      if (st.includes('pendiente')) return 'pendiente';
+      if (isTicketAbierto(t)) return 'abierto';
+      return 'resuelto';
+    }
+
+    window.goTicketsWith = function(key, idx) {
+      const v = (window._rsLinks?.[key] || [])[idx];
+      if (v === undefined) return;
+      ticketFacets = { product:[], status:[], nivel:[], owner:[] };
+      ticketFacets[key] = Array.isArray(v) ? [...v] : [v];
+      activeTicketPeriod = 'mes';
+      switchSection('tickets');
+    };
+
+    // Tooltip único para todo elemento con data-tip (delegado: sobrevive a los
+    // re-render de innerHTML sin re-enganchar listeners).
+    const vizTip = document.createElement('div');
+    vizTip.id = 'viz-tip';
+    document.body.appendChild(vizTip);
+    document.addEventListener('mouseover', e => {
+      const el = e.target.closest?.('[data-tip]');
+      if (!el || !el.dataset.tip) { vizTip.style.opacity = '0'; return; }
+      vizTip.textContent = el.dataset.tip;
+      vizTip.style.opacity = '1';
+    });
+    document.addEventListener('mousemove', e => {
+      if (vizTip.style.opacity !== '1') return;
+      const pad = 14, w = vizTip.offsetWidth, h = vizTip.offsetHeight;
+      const x = Math.min(e.clientX + pad, window.innerWidth - w - 8);
+      const y = e.clientY - h - pad < 8 ? e.clientY + pad : e.clientY - h - pad;
+      vizTip.style.transform = `translate(${x}px,${y}px)`;
+    });
+
     function renderResumen() {
-      const active  = D.projects.filter(p => !['completado','cancelado'].includes(p.status)).length;
-      const avgPct  = D.projects.length ? Math.round(D.projects.reduce((a,p) => a+(p.progress_pct||0),0)/D.projects.length) : 0;
-      const openTix = D.tickets.filter(t => {
-        const st = (t.status||'').toLowerCase();
-        return STATUS_ABIERTOS.some(s => st.includes(s));
-      }).length;
-      const pendInst   = D.installations.filter(i => i.status==='pendiente').length;
+      const W = monthWindow();
+      const nowMs = W.now.getTime();
+      window._rsLinks = { product:[], owner:[] };
+
+      // ── Tickets ──────────────────────────────────────────
+      const inMonth   = D.tickets.filter(t => t.created_at && new Date(t.created_at) >= W.start && new Date(t.created_at).getTime() <= nowMs);
+      const inPrev    = D.tickets.filter(t => t.created_at && new Date(t.created_at) >= W.prevStart && new Date(t.created_at) <= W.prevEnd);
+      const openNow   = D.tickets.filter(isTicketAbierto);
+      const closedOfMonth = inMonth.filter(t => !isTicketAbierto(t)).length;
+      const closeRate = inMonth.length ? Math.round(closedOfMonth / inMonth.length * 100) : 0;
+      const staleOpen = openNow.filter(isStaleTicket).length;
+      const highOpen  = openNow.filter(isAltaPrio).length;
+
+      // Estado de los tickets del mes
+      const stateCounts = {};
+      inMonth.forEach(t => { const g = ticketStateGroup(t); stateCounts[g] = (stateCounts[g] || 0) + 1; });
+      const stateRows = TICKET_STATE_GROUPS.filter(g => stateCounts[g.key]).map(g => ({ label:g.label, value:stateCounts[g.key], color:g.color }));
+
+      // Por producto (mes) — en el orden fijo de la paleta, no por volumen
+      const prodCounts = {};
+      inMonth.forEach(t => { const k = ticketProductLabel(t.group_name || t.team); prodCounts[k] = (prodCounts[k] || 0) + 1; });
+      window._rsLinks.product = TICKET_PROD_SLOT_ORDER.filter(k => prodCounts[k]);
+      const prodRows = window._rsLinks.product.map((k, i) => ({ label:k, value:prodCounts[k], color:TICKET_PROD_COLOR[k], link:i }));
+
+      // Abiertos por responsable (estado actual). El link guarda el valor CRUDO
+      // de owner (lo que filtra el desplegable), aunque se muestre el nombre.
+      const ownerAgg = {};
+      openNow.forEach(t => {
+        const name = personName(t.owner);
+        if (!ownerAgg[name]) ownerAgg[name] = { value:0, raws:new Set() };
+        ownerAgg[name].value++;
+        ownerAgg[name].raws.add(t.owner || '—');
+      });
+      const ownerNames = Object.keys(ownerAgg).sort((a, b) => {
+        const ia = PERSON_ORDER.indexOf(a), ib = PERSON_ORDER.indexOf(b);
+        return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || ownerAgg[b].value - ownerAgg[a].value;
+      });
+      window._rsLinks.owner = ownerNames.map(n => [...ownerAgg[n].raws]); // todas las variantes crudas de esa persona
+      const ownerRows = ownerNames.map((n, i) => ({ label:n, value:ownerAgg[n].value, color:personColor(n), link:i }));
+
+      // Clientes del mes: top 7 + Otros (color por puesto, en el orden de la paleta)
+      const orgCounts = {};
+      inMonth.forEach(t => { const k = (t.organization || t.client || 'Sin organización').trim().replace(/^\./, '') || '—'; orgCounts[k] = (orgCounts[k] || 0) + 1; });
+      const orgRows = foldOthers(Object.entries(orgCounts).sort((a, b) => b[1] - a[1])
+        .map(([k, c], i) => ({ label:k, value:c, color:`var(--c${i + 1})` })));
+
+      // ── Actividades ──────────────────────────────────────
+      const sKey = isoDay(W.start), nKey = isoDay(W.now), psKey = isoDay(W.prevStart), peKey = isoDay(W.prevEnd);
+      const actMonth = D.activities.filter(a => a.log_date && a.log_date >= sKey && a.log_date <= nKey);
+      const actPrev  = D.activities.filter(a => a.log_date && a.log_date >= psKey && a.log_date <= peKey);
+      const sumH = arr => arr.reduce((acc, a) => acc + (Number(a.hours) || 0), 0);
+      const hMonth = sumH(actMonth), hPrev = sumH(actPrev);
+      const techs = [...new Set(actMonth.map(a => personName(a.user_name)))].filter(n => n !== 'Sin asignar');
+      const groupColorMap = buildGroupColorMap(D.activities);
+      const groups = Object.keys(groupColorMap);
+      const famTot = {};
+      actMonth.forEach(a => { const g = activityGroup(a.activity); famTot[g] = (famTot[g] || 0) + (Number(a.hours) || 0); });
+      const byUser = {};
+      actMonth.forEach(a => {
+        const u = personName(a.user_name); // unifica "Gustavo ERNESTO" / "Gustavo Ernesto"
+        if (!byUser[u]) byUser[u] = { user:u, total:0, fam:{} };
+        const h = Number(a.hours) || 0, g = activityGroup(a.activity);
+        byUser[u].total += h;
+        byUser[u].fam[g] = (byUser[u].fam[g] || 0) + h;
+      });
+      const techRows = Object.values(byUser)
+        .map(u => ({ label:u.user, value:u.total, color:personColor(u.user), display:fmtHours(u.total) }))
+        .sort((a, b) => { const ia = PERSON_ORDER.indexOf(a.label), ib = PERSON_ORDER.indexOf(b.label); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
+      const soporteH = famTot['Soporte'] || 0;
+      const famRows = groups.filter(g => famTot[g] > 0).map(g => ({ label:g, value:famTot[g], color:groupColorMap[g], display:fmtHours(famTot[g]) }));
+
+      // ── Operaciones (fila secundaria) ────────────────────
+      const activeProj = D.projects.filter(p => !['completado','cancelado'].includes(p.status));
+      const avgPct     = activeProj.length ? Math.round(activeProj.reduce((a, p) => a + (p.progress_pct || 0), 0) / activeProj.length) : 0;
+      const pendInst   = D.installations.filter(i => i.status === 'pendiente').length;
       const activeOrds = D.orders.filter(o => o.status !== 'completado' && o.status !== 'cancelado').length;
-      const blocked    = [...D.projects, ...D.installations, ...D.orders].filter(x => x.status==='frenado').length;
+      const blocked    = [...D.projects, ...D.installations, ...D.orders].filter(x => x.status === 'frenado').length;
+      const instLog    = D.log.filter(i => i.entity_type === 'installation').slice(0, 4);
+
+      const opTile = (label, val, sec, icon, alert = false) => `
+        <div class="rs-op click" onclick="switchSection('${sec}')" role="button" tabindex="0">
+          <span class="ic" style="${alert ? 'color:var(--danger);background:rgba(239,68,68,0.12)' : ''}">${icon}</span>
+          <div><div class="v" style="${alert ? 'color:var(--danger)' : ''}"><span data-count="${parseInt(val) || 0}" data-suffix="${String(val).replace(/^\d+/, '')}">${val}</span></div><div class="l">${label}</div></div>
+        </div>`;
+
+      const monthTitle = `${W.label.charAt(0).toUpperCase() + W.label.slice(1)} ${W.year}`;
+      const lastSync = D.tickets.reduce((m, t) => t.updated_at && t.updated_at > m ? t.updated_at : m, '');
 
       return `
-        ${sh('RESUMEN')}
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:14px">
-          ${kpi('Proyectos activos',       active,       svgFolder, 'var(--acc)')}
-          ${kpi('Avance promedio',         avgPct+'%',   svgChart,  'var(--success)')}
-          ${kpi('Tickets abiertos',        openTix,      svgTicket, 'var(--warn)')}
-          ${kpi('Pedidos activos',         activeOrds,   svgBox,    'var(--acc2)')}
-          ${kpi('Instalaciones pendientes',pendInst,     svgWrench, 'var(--acc3)')}
-          ${kpi('Items frenados',          blocked,      svgBlock,  'var(--danger)')}
+        <div class="rs-top">
+          <div>
+            <p class="sec-label" style="color:var(--t3)">RESUMEN</p>
+            <h1 class="rs-h1">${monthTitle}</h1>
+            <p class="rs-sub">Del 01/${String(W.now.getMonth()+1).padStart(2,'0')} al ${fmtDate(W.now.toISOString()).slice(0,10)} · comparado con el mismo tramo de ${W.prevLabel}</p>
+          </div>
+          ${lastSync ? `<div class="rs-sync"><span class="dot"></span>Último sync Zammad: ${fmtDate(lastSync)}</div>` : ''}
         </div>
-        ${(() => { const instLog = D.log.filter(i => i.entity_type === 'installation'); return instLog.length ? `
-          <div style="margin-top:36px">
-            <p class="sec-label" style="color:var(--t3);margin-bottom:10px">ÚLTIMOS MOVIMIENTOS — INSTALACIONES</p>
-            <div style="display:flex;flex-direction:column;gap:6px">
-              ${instLog.slice(0,5).map(logRow).join('')}
+
+        <!-- ── TICKETS DEL MES ─────────────────────────────── -->
+        <section class="glass rs-card">
+          <div class="rs-head">
+            <span class="rs-tag" style="background:rgba(59,107,247,0.14);color:var(--acc)">${svgTicket}</span>
+            <div><div class="rs-title">Tickets</div><div class="rs-hint">Soporte Zammad · sin pedidos</div></div>
+            <button class="rs-link" onclick="switchSection('tickets')">Ver tickets →</button>
+          </div>
+          <div class="rs-kpis">
+            ${rsKpi({ label:'CREADOS EN EL MES', value:inMonth.length, sub:deltaHtml(inMonth.length, inPrev.length, W.prevLabel), onclick:"switchSection('tickets')" })}
+            ${rsKpi({ label:'RESUELTOS DEL MES', value:closedOfMonth, sub:`${closeRate}% de los creados en ${W.label}` })}
+            ${rsKpi({ label:'ABIERTOS AHORA', value:openNow.length, sub:'backlog actual · todos los períodos', onclick:"switchSection('tickets')" })}
+            ${rsKpi({ label:'SIN ACTIVIDAD +5 DÍAS', value:staleOpen, sub:'abiertos sin contacto reciente', alert:staleOpen > 0 })}
+            ${rsKpi({ label:'ALTA PRIORIDAD', value:highOpen, sub:'abiertos con prioridad alta', alert:highOpen > 0 })}
+          </div>
+          <div class="rs-grid2">
+            <div class="rs-pane">
+              <div class="rs-pane-h"><div><div class="rs-pane-t">Estado de los tickets del mes</div><div class="rs-pane-s">Creados en ${W.label}, según su estado actual</div></div></div>
+              ${donut('dn-state', stateRows, { centerValue:inMonth.length, centerLabel:'creados' })}
             </div>
-          </div>` : ''; })()}
+            <div class="rs-pane">
+              <div class="rs-pane-h"><div><div class="rs-pane-t">Por producto</div><div class="rs-pane-s">Creados en ${W.label} · click para ver en Tickets</div></div></div>
+              ${donut('dn-prod', prodRows, { centerValue:inMonth.length, centerLabel:'creados', linkKey:'product' })}
+            </div>
+            <div class="rs-pane">
+              <div class="rs-pane-h"><div><div class="rs-pane-t">Abiertos por responsable</div><div class="rs-pane-s">Estado actual · click para ver en Tickets</div></div></div>
+              ${donut('dn-owner', ownerRows, { centerValue:openNow.length, centerLabel:'abiertos', linkKey:'owner' })}
+            </div>
+            <div class="rs-pane">
+              <div class="rs-pane-h"><div><div class="rs-pane-t">Clientes con más tickets</div><div class="rs-pane-s">Creados en ${W.label}</div></div></div>
+              ${donut('dn-org', orgRows, { centerValue:inMonth.length, centerLabel:'creados' })}
+            </div>
+          </div>
+        </section>
+
+        <!-- ── ACTIVIDADES DEL EQUIPO ──────────────────────── -->
+        <section class="glass rs-card">
+          <div class="rs-head">
+            <span class="rs-tag" style="background:rgba(6,182,212,0.14);color:var(--acc2)">${svgClock}</span>
+            <div><div class="rs-title">Actividades del equipo</div><div class="rs-hint">Horas cargadas en Zoho · PR-17</div></div>
+            <button class="rs-link" onclick="switchSection('actividades')">Ver actividades →</button>
+          </div>
+          <div class="rs-kpis">
+            ${rsKpi({ label:'HORAS CARGADAS', value:fmtHours(hMonth), mono:true, sub:deltaHtml(hMonth, hPrev, W.prevLabel), onclick:"switchSection('actividades')" })}
+            ${rsKpi({ label:'REGISTROS', value:actMonth.length, sub:`${actPrev.length} en el mismo tramo de ${W.prevLabel}` })}
+            ${rsKpi({ label:'TÉCNICOS ACTIVOS', value:techs.length, sub:techs.length ? `${fmtHours(hMonth / techs.length)} h promedio c/u` : '—' })}
+            ${rsKpi({ label:'HORAS DE SOPORTE', value:fmtHours(soporteH), mono:true, sub:hMonth ? `${Math.round(soporteH / hMonth * 100)}% del total del mes` : '—' })}
+          </div>
+          <div class="rs-grid2">
+            <div class="rs-pane">
+              <div class="rs-pane-h"><div><div class="rs-pane-t">Horas por técnico</div><div class="rs-pane-s">${monthTitle} · mismo color que en Tickets</div></div></div>
+              ${donut('dn-tech', techRows, { centerValue:fmtHours(hMonth), centerLabel:'horas', fmt:fmtHours })}
+            </div>
+            <div class="rs-pane">
+              <div class="rs-pane-h"><div><div class="rs-pane-t">Horas por tipo de actividad</div><div class="rs-pane-s">${monthTitle} · mismos colores que en Actividades Equipo</div></div></div>
+              ${donut('dn-fam', famRows, { centerValue:fmtHours(hMonth), centerLabel:'horas', fmt:fmtHours })}
+            </div>
+          </div>
+        </section>
+
+        <!-- ── OPERACIONES ─────────────────────────────────── -->
+        <div class="rs-ops-wrap">
+          <div class="rs-ops">
+            ${opTile('Proyectos activos', activeProj.length, 'proyectos', svgFolder)}
+            ${opTile('Avance promedio', avgPct + '%', 'proyectos', svgChart)}
+            ${opTile('Pedidos activos', activeOrds, 'pedidos', svgBox)}
+            ${opTile('Instalaciones pendientes', pendInst, 'instalaciones', svgWrench)}
+            ${opTile('Ítems frenados', blocked, 'proyectos', svgBlock, blocked > 0)}
+          </div>
+          ${instLog.length ? `
+          <div class="glass rs-moves">
+            <p class="sec-label" style="color:var(--t3);margin-bottom:8px">ÚLTIMOS MOVIMIENTOS — INSTALACIONES</p>
+            <div style="display:flex;flex-direction:column;gap:6px">${instLog.map(logRow).join('')}</div>
+          </div>` : ''}
+        </div>
       `;
     }
 
@@ -765,8 +1196,8 @@
       return [...data].sort((a, b) => {
         let av, bv;
         if (col === '_product') {
-          av = ticketProductLabel(a.team || a.group_name);
-          bv = ticketProductLabel(b.team || b.group_name);
+          av = ticketProductLabel(a.group_name || a.team);
+          bv = ticketProductLabel(b.group_name || b.team);
         } else if (col === 'priority') {
           const rank = { alta:0, urgente:0, high:0, normal:1, medium:1, baja:2, low:2 };
           av = rank[String(a.priority||'').toLowerCase()] ?? 1;
@@ -937,16 +1368,184 @@
     }
 
     // ── SECCIÓN: TICKETS ───────────────────────────────────────────────
+    // Producto Zammad → etiqueta del dashboard. Los productos de hardware se
+    // separan de su familia (2026-11-30, pedido explícito): "x-Time::Hardware" →
+    // xTime Hardware; "SPECManager::Hardware" y "SPECManager::Reparacion Hardware
+    // Laboratorio" → SPECManager Hardware (decisión del usuario: Laboratorio va
+    // dentro de SPECManager Hardware, no aparte). Para ver la familia completa se
+    // eligen las dos opciones en el desplegable (multi-selección).
+    const TICKET_PRODUCTS = ['SPECManager','SPECManager Hardware','xTime','xTime Hardware','netSync','Postmaster','Hardware','Interno','Otro'];
     function ticketProductLabel(raw) {
       if (!raw) return 'Otro';
-      const l = String(raw).toLowerCase();
-      if (l.includes('specmanager')) return 'SPECManager';
-      if (l.includes('xtime') || l.includes('x-time')) return 'xTime';
+      const l  = String(raw).toLowerCase();
+      const hw = l.includes('hardware') || l.includes('reparacion');
+      if (l.includes('specmanager')) return hw ? 'SPECManager Hardware' : 'SPECManager';
+      if (l.includes('xtime') || l.includes('x-time')) return hw ? 'xTime Hardware' : 'xTime';
       if (l.includes('netsync') || l.includes('net sync') || l.includes('net-sync')) return 'netSync';
-      if (l.includes('reparacion') || l.includes('hardware')) return 'Hardware';
+      if (l.includes('postmaster')) return 'Postmaster';
+      if (hw) return 'Hardware';
       if (l.includes('interno') || l.includes('pedido')) return 'Interno';
       return 'Otro';
     }
+    // Un color propio por producto (pedido 2026-11-30: "diferenciar con colores").
+    // Cada producto ocupa un slot fijo de la paleta validada y la torta los
+    // dibuja en ESE orden (TICKET_PROD_SLOT_ORDER), no por volumen: así los
+    // vecinos en la torta son siempre pares que se distinguen (también con
+    // daltonismo) y un producto no cambia de color entre meses ni secciones.
+    const TICKET_PROD_COLOR = {
+      'xTime':'var(--c1)', 'Postmaster':'var(--c2)', 'xTime Hardware':'var(--c3)',
+      'Interno':'var(--c4)', 'SPECManager Hardware':'var(--c5)', 'netSync':'var(--c6)',
+      'SPECManager':'var(--c7)', 'Hardware':'var(--c8)', 'Otro':'var(--c-none)',
+    };
+    const TICKET_PROD_SLOT_ORDER = ['xTime','Postmaster','xTime Hardware','Interno','SPECManager Hardware','netSync','SPECManager','Hardware','Otro'];
+
+    // ── Personas del equipo ───────────────────────────────────────────
+    // Zammad guarda el responsable como login ("hnavarro") y Zoho como nombre
+    // con mayúsculas variables ("Gustavo ERNESTO"). personName() unifica para
+    // mostrar; PERSON_COLOR da a cada persona el MISMO color en tickets y en
+    // actividades. Un login desconocido se muestra tal cual (nunca se descarta).
+    const PERSON_ALIAS = {
+      'pfrisardi':'Pablo Frisardi', 'gernesto':'Gustavo Ernesto', 'hnavarro':'Humberto Navarro',
+      'nsanchez':'Nazareno Sanchez', 'nsanchez@grupospec.com':'Nazareno Sanchez', 'grienzo':'Guido Rienzo',
+    };
+    const PERSON_COLOR = {
+      'Pablo Frisardi':'var(--c1)', 'Gustavo Ernesto':'var(--c2)', 'Humberto Navarro':'var(--c3)',
+      'Nazareno Sanchez':'var(--c4)', 'Guido Rienzo':'var(--c5)',
+    };
+    const PERSON_ORDER = Object.keys(PERSON_COLOR);
+    function personName(raw) {
+      const k = String(raw || '').trim().toLowerCase();
+      if (!k || k === '-' || k === '—') return 'Sin asignar';
+      if (PERSON_ALIAS[k]) return PERSON_ALIAS[k];
+      return PERSON_ORDER.find(n => n.toLowerCase() === k) || String(raw).trim();
+    }
+    function personColor(name) {
+      return PERSON_COLOR[name] || (name === 'Sin asignar' ? 'var(--c-none)' : 'var(--c7)');
+    }
+
+    // ── Filtros multi-selección (desplegables) ────────────────────────
+    const TICKET_FACET_FN = {
+      product: t => ticketProductLabel(t.group_name || t.team),
+      status:  t => t.status || '—',
+      nivel:   t => t.nivel_soporte || '—',
+      owner:   t => t.owner || '—',
+    };
+    function ticketFacetsActive() {
+      return Object.values(ticketFacets).some(v => v.length);
+    }
+    // Único punto que aplica los desplegables. `except` deja afuera una faceta
+    // para calcular los conteos de sus propias opciones (conteo facetado).
+    function applyTicketFacets(list, except = null) {
+      const keys = Object.keys(ticketFacets).filter(k => k !== except && ticketFacets[k].length);
+      if (!keys.length) return list;
+      return list.filter(t => keys.every(k => ticketFacets[k].includes(TICKET_FACET_FN[k](t))));
+    }
+    function ticketFacetOptions(key, base, fixedOrder = null) {
+      const counts = {};
+      for (const t of applyTicketFacets(base, key)) {
+        const v = TICKET_FACET_FN[key](t);
+        counts[v] = (counts[v] || 0) + 1;
+      }
+      let values;
+      if (fixedOrder) {
+        const present = new Set(D.tickets.map(TICKET_FACET_FN[key]));
+        values = fixedOrder.filter(v => present.has(v) || counts[v]);
+      } else {
+        values = Object.keys(counts).sort((a,b) => a.localeCompare(b, 'es', { numeric:true }));
+      }
+      for (const v of ticketFacets[key]) if (!values.includes(v)) values.push(v);
+      return values.map(v => ({ value:v, label: key === 'owner' ? personName(v) : v, count:counts[v] || 0 }));
+    }
+
+    // Desplegable con checkboxes. Las opciones se guardan en window._msel[key]
+    // y los handlers reciben el índice (no el valor) — así un valor con comillas
+    // (ej. un nombre de propietario) no rompe el atributo onchange.
+    window._msel = {};
+    window._mselQuery = {};
+    function multiSelect(key, label, options, selected, dotColor = null) {
+      window._msel[key] = options.map(o => o.value);
+      const open = openMsel === key;
+      const n = selected.length;
+      const summary = n === 0 ? 'Todos' : n === 1 ? esc(selected[0]) : `${esc(selected[0])} <span style="color:var(--t3);font-weight:500">+${n-1}</span>`;
+      const q = (window._mselQuery[key] || '').toLowerCase();
+      const searchable = options.length > 8;
+      return `
+        <div class="msel${open ? ' open' : ''}" data-k="${key}">
+          <button type="button" class="msel-btn${n ? ' on' : ''}" onclick="toggleMsel('${key}')" aria-expanded="${open}">
+            <span class="k">${label}</span>
+            <span class="v">${summary}</span>
+            ${n ? `<span class="n">${n}</span>` : ''}
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          ${open ? `
+          <div class="msel-panel">
+            ${searchable ? `<div class="msel-search"><input type="text" placeholder="Buscar…" value="${esc(window._mselQuery[key] || '')}" oninput="mselFilter('${key}', this.value)"></div>` : ''}
+            <div class="msel-list">
+              ${options.length ? options.map((o, i) => {
+                const hidden = q && !String(o.label).toLowerCase().includes(q);
+                const on = selected.includes(o.value);
+                const dot = dotColor ? dotColor(o.value) : null;
+                return `<label class="msel-opt${on ? ' on' : ''}${o.count ? '' : ' zero'}" data-txt="${esc(String(o.label).toLowerCase())}" style="${hidden ? 'display:none' : ''}">
+                  <input type="checkbox" ${on ? 'checked' : ''} onchange="mselToggle('${key}', ${i})">
+                  ${dot ? `<span class="d" style="background:${dot}"></span>` : ''}
+                  <span class="t">${esc(o.label)}</span>
+                  <span class="c">${o.count}</span>
+                </label>`;
+              }).join('') : '<div style="padding:14px;text-align:center;color:var(--t3);font-size:11px">Sin opciones</div>'}
+            </div>
+            <div class="msel-foot">
+              <span>Conteo según período</span>
+              <button type="button" onclick="mselClear('${key}')" ${n ? '' : 'disabled'}>Limpiar</button>
+            </div>
+          </div>` : ''}
+        </div>`;
+    }
+    // Re-render conservando el scroll de la lista abierta (si no, cada click en
+    // un checkbox la devolvería arriba de todo).
+    function renderKeepingMselScroll() {
+      const list = document.querySelector('.msel.open .msel-list');
+      const st = list ? list.scrollTop : 0;
+      render();
+      const list2 = document.querySelector('.msel.open .msel-list');
+      if (list2) list2.scrollTop = st;
+    }
+    window.toggleMsel = function(key) {
+      openMsel = openMsel === key ? null : key;
+      render();
+      const inp = document.querySelector('.msel.open .msel-search input');
+      if (inp) inp.focus();
+    };
+    window.mselToggle = function(key, idx) {
+      const v = (window._msel[key] || [])[idx];
+      if (v === undefined) return;
+      const arr = ticketFacets[key];
+      const pos = arr.indexOf(v);
+      if (pos >= 0) arr.splice(pos, 1); else arr.push(v);
+      renderKeepingMselScroll();
+    };
+    window.mselClear = function(key) {
+      ticketFacets[key] = [];
+      renderKeepingMselScroll();
+    };
+    window.clearTicketFacets = function() {
+      ticketFacets = { product:[], status:[], nivel:[], owner:[] };
+      openMsel = null;
+      render();
+    };
+    // Búsqueda dentro del desplegable: filtra en el DOM sin re-render (no pierde el foco).
+    window.mselFilter = function(key, q) {
+      window._mselQuery[key] = q;
+      const ql = q.toLowerCase();
+      document.querySelectorAll(`.msel[data-k="${key}"] .msel-opt`).forEach(el => {
+        el.style.display = !ql || el.dataset.txt.includes(ql) ? '' : 'none';
+      });
+    };
+    document.addEventListener('click', e => {
+      if (openMsel && !e.target.closest('.msel')) { openMsel = null; render(); }
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && openMsel) { openMsel = null; render(); }
+    });
 
     // Campo de fecha "híbrido": se puede escribir dd/mm/aaaa a mano o abrir el
     // calendario nativo con el ícono — pedido explícito del usuario para el
@@ -969,15 +1568,6 @@
         </div>`;
     }
 
-    const TICKET_PROD_ACCENT = {
-      'SPECManager': 'rgba(139,92,246,0.22)',
-      'xTime':       'rgba(59,107,247,0.22)',
-      'netSync':     'rgba(6,182,212,0.22)',
-      'Hardware':    'rgba(245,158,11,0.22)',
-      'Interno':     'rgba(100,116,139,0.18)',
-      'Otro':        'rgba(100,116,139,0.18)',
-    };
-
     function renderTickets() {
       const PERIODS = [
         {id:'hoy',label:'Hoy'},{id:'semana',label:'Esta semana'},{id:'mes',label:'Este mes'},
@@ -999,25 +1589,23 @@
         return null;
       }
 
-      const allGroups=['Todos',...[...new Set(D.tickets.map(t=>ticketProductLabel(t.group_name||t.team)).filter(Boolean))].sort()];
-
-      let tix=D.tickets;
+      let tixPeriod=D.tickets;
       const ps=periodStart(activeTicketPeriod), pe=periodEnd(activeTicketPeriod);
-      if(ps) tix=tix.filter(t=>t.created_at&&new Date(t.created_at)>=ps);
-      if(pe) tix=tix.filter(t=>t.created_at&&new Date(t.created_at)<=pe);
-      if(activeTicketGroup!=='Todos') tix=tix.filter(t=>ticketProductLabel(t.group_name||t.team)===activeTicketGroup);
+      if(ps) tixPeriod=tixPeriod.filter(t=>t.created_at&&new Date(t.created_at)>=ps);
+      if(pe) tixPeriod=tixPeriod.filter(t=>t.created_at&&new Date(t.created_at)<=pe);
+      const tix=applyTicketFacets(tixPeriod);
 
-      const allNiveles=['Todos','Nivel 1','Nivel 2','Nivel 3','Nivel 4','Nivel 5','Pedidos','—'];
-      const allStatuses=['Todos',...[...new Set(tix.map(t=>t.status||'—'))].sort()];
-      const tixNivel  = activeTicketNivel!=='Todos'  ? tix.filter(t=>(t.nivel_soporte||'—')===activeTicketNivel)  : tix;
-      const tixEstado = activeTicketStatus!=='Todos' ? tix.filter(t=>(t.status||'—')===activeTicketStatus) : tix;
+      const facetBar=`
+        ${multiSelect('product','PRODUCTO',ticketFacetOptions('product',tixPeriod,TICKET_PRODUCTS),ticketFacets.product,v=>TICKET_PROD_COLOR[v]||'var(--c-none)')}
+        ${multiSelect('status','ESTADO',ticketFacetOptions('status',tixPeriod),ticketFacets.status)}
+        ${multiSelect('nivel','NIVEL',ticketFacetOptions('nivel',tixPeriod),ticketFacets.nivel)}
+        ${multiSelect('owner','PROPIETARIO',ticketFacetOptions('owner',tixPeriod),ticketFacets.owner)}
+        ${ticketFacetsActive()?`<button type="button" onclick="clearTicketFacets()" style="padding:5px 10px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--t3);font-size:11px;font-weight:600;font-family:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px">Limpiar filtros</button>`:''}`;
 
       const total   =tix.length;
       const cerrados=tix.filter(t=>{const s=(t.status||'').toLowerCase();return s.includes('cerrad')||s.includes('closed');}).length;
       // abiertos y altaPrio: siempre sobre todos los tickets (sin filtro período) para reflejar estado actual
-      const _allTixGrupo = activeTicketGroup!=='Todos'
-        ? D.tickets.filter(t=>ticketProductLabel(t.group_name||t.team)===activeTicketGroup)
-        : D.tickets;
+      const _allTixGrupo = applyTicketFacets(D.tickets);
       const abiertos=_allTixGrupo.filter(t=>STATUS_ABIERTOS.some(s=>(t.status||'').toLowerCase().includes(s))).length;
       const altaPrio=_allTixGrupo.filter(t=>{
         const p=(t.priority||'').toLowerCase();
@@ -1051,21 +1639,20 @@
         }
         return Object.values(map).map(r=>({...r,avgMs:r.times.length?r.times.reduce((a,b)=>a+b,0)/r.times.length:0}));
       }
-      const nivelRows =sortAnalysis(buildRows(tixNivel,  t=>t.nivel_soporte||'—'),nivelTableSort).slice(0,10);
-      const estadoRows=sortAnalysis(buildRows(tixEstado, t=>t.status||'—'),estadoTableSort).slice(0,10);
+      const nivelRows =sortAnalysis(buildRows(tix, t=>t.nivel_soporte||'—'),nivelTableSort).slice(0,10);
+      const estadoRows=sortAnalysis(buildRows(tix, t=>t.status||'—'),estadoTableSort).slice(0,10);
       window._nivelExportData  = nivelRows;
       window._estadoExportData = estadoRows;
       function sortIcon(srt,col){return srt.col===col?(srt.dir===1?'↑':'↓'):'↕';}
 
-      const _scopeTix=D.tickets.filter(t=>ticketMatchesScope(t,activeTicketScope));
+      // Tabla principal: estado actual (sin filtro de período, como siempre) +
+      // desplegables + scope + buscador.
+      const _scopeTix=_allTixGrupo.filter(t=>ticketMatchesScope(t,activeTicketScope));
       const _tqClient=filterTicketClient.toLowerCase().trim();
       const statusFiltered=_tqClient
         ? _scopeTix.filter(t=>(t.organization||t.client||'').toLowerCase().includes(_tqClient)||(t.title||'').toLowerCase().includes(_tqClient))
         : _scopeTix;
-      const prodCounts={};
-      statusFiltered.forEach(t=>{const p=ticketProductLabel(t.group_name||t.team);prodCounts[p]=(prodCounts[p]||0)+1;});
-      const prodTabs=['Todos',...Object.keys(prodCounts).sort()];
-      const filtrados=sortData(activeTicketProduct==='Todos'?statusFiltered:statusFiltered.filter(t=>ticketProductLabel(t.group_name||t.team)===activeTicketProduct),'tickets');
+      const filtrados=sortData(statusFiltered,'tickets');
       window._ticketExportData = filtrados;
       const TICKET_COLS=[['#','zammad_id'],['T. Trabajo','time_unit'],['Creado','created_at'],['Título','title'],['Producto','_product'],['Organización','organization'],['Prioridad','priority'],['Nivel','nivel_soporte'],['Estado','status'],['Propietario','owner'],['Último comentario','last_contact_at']];
 
@@ -1100,17 +1687,9 @@
               ${ticketRangeField('DESDE', ticketDateFrom, 'setTicketDateFromText', 'setTicketDateFrom')}
               ${ticketRangeField('HASTA', ticketDateTo, 'setTicketDateToText', 'setTicketDateTo')}
             </div>` : ''}
-            <div style="margin-left:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-              ${[
-                ['GRUPO', allGroups, activeTicketGroup, 'setTicketGroup'],
-              ].map(([lbl,opts,val,fn])=>`
-                <div style="display:flex;align-items:center;gap:6px">
-                  <span style="font-size:10px;font-weight:700;letter-spacing:0.08em;color:var(--t3)">${lbl}</span>
-                  <select onchange="${fn}(this.value)" style="background:var(--s1);border:1px solid var(--pill-br);color:var(--t1);font-size:11px;font-weight:600;border-radius:8px;padding:4px 10px;font-family:inherit;cursor:pointer;outline:none">
-                    ${opts.map(o=>`<option value="${esc(o)}"${o===val?' selected':''}>${esc(o)}</option>`).join('')}
-                  </select>
-                </div>`).join('')}
-            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px">
+            ${facetBar}
           </div>
         </div>
 
@@ -1155,9 +1734,6 @@
                     <div style="font-size:10px;color:var(--acc2);margin-top:1px">Top 10 — ordenable</div>
                   </div>
                   <div style="margin-left:auto;display:flex;align-items:center;gap:7px">
-                    <select onchange="setTicketNivel(this.value)" style="background:var(--s1);border:1px solid var(--pill-br);color:var(--t1);font-size:11px;font-weight:600;border-radius:8px;padding:3px 8px;font-family:inherit;cursor:pointer;outline:none">
-                      ${allNiveles.map(o=>`<option value="${esc(o)}"${o===activeTicketNivel?' selected':''}>${esc(o)}</option>`).join('')}
-                    </select>
                     <button onclick="exportNivelPDF()" title="Imprimir / PDF" style="display:flex;align-items:center;gap:4px;padding:3px 9px;border-radius:8px;border:1px solid rgba(239,68,68,0.3);background:rgba(239,68,68,0.08);color:#FCA5A5;font-size:11px;font-weight:600;font-family:inherit;cursor:pointer;transition:all 0.15s" onmouseover="this.style.background='rgba(239,68,68,0.18)'" onmouseout="this.style.background='rgba(239,68,68,0.08)'">
                       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
                       PDF
@@ -1194,9 +1770,6 @@
                     <div style="font-size:10px;color:var(--acc2);margin-top:1px">Top 10 — ordenable</div>
                   </div>
                   <div style="margin-left:auto;display:flex;align-items:center;gap:7px">
-                    <select onchange="setTicketStatus(this.value)" style="background:var(--s1);border:1px solid var(--pill-br);color:var(--t1);font-size:11px;font-weight:600;border-radius:8px;padding:3px 8px;font-family:inherit;cursor:pointer;outline:none">
-                      ${allStatuses.map(o=>`<option value="${esc(o)}"${o===activeTicketStatus?' selected':''}>${esc(o)}</option>`).join('')}
-                    </select>
                     <button onclick="exportEstadoPDF()" title="Imprimir / PDF" style="display:flex;align-items:center;gap:4px;padding:3px 9px;border-radius:8px;border:1px solid rgba(239,68,68,0.3);background:rgba(239,68,68,0.08);color:#FCA5A5;font-size:11px;font-weight:600;font-family:inherit;cursor:pointer;transition:all 0.15s" onmouseover="this.style.background='rgba(239,68,68,0.18)'" onmouseout="this.style.background='rgba(239,68,68,0.08)'">
                       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
                       PDF
@@ -1237,16 +1810,6 @@
                 ${TICKET_SCOPES.map(sc=>{
                   const on=activeTicketScope===sc.id;
                   return `<button onclick="setTicketScope('${sc.id}')" style="padding:4px 13px;border-radius:99px;font-size:11px;font-weight:600;letter-spacing:0.03em;border:1px solid ${on?'var(--b2)':'transparent'};cursor:pointer;font-family:inherit;transition:all 0.15s;background:${on?'rgba(59,107,247,0.22)':'transparent'};color:${on?'var(--t1)':'var(--t3)'}">${sc.label}</button>`;
-                }).join('')}
-              </div>
-              <div style="display:flex;gap:3px;padding:3px;border-radius:99px;background:var(--row-b);border:1px solid var(--pill-br);flex-wrap:wrap">
-                ${prodTabs.map(p=>{
-                  const cnt=p==='Todos'?statusFiltered.length:(prodCounts[p]||0);
-                  const on=activeTicketProduct===p;
-                  const acc=on?(TICKET_PROD_ACCENT[p]||'rgba(59,107,247,0.22)'):'transparent';
-                  const tc=on?'var(--t1)':'var(--t3)';
-                  const bc=on?'var(--b2)':'transparent';
-                  return `<button onclick="setTicketProduct('${p}')" style="padding:4px 13px;border-radius:99px;font-size:11px;font-weight:600;letter-spacing:0.03em;border:1px solid ${bc};cursor:pointer;font-family:inherit;transition:all 0.15s;background:${acc};color:${tc}">${p} <span style="font-weight:400;opacity:0.65">${cnt}</span></button>`;
                 }).join('')}
               </div>
               <input id="ticket-client-search" oninput="setTicketClientFilter(this.value)" placeholder="Buscar cliente u org…"
@@ -1293,14 +1856,14 @@
                         <td style="padding:11px 14px">${prioBadge(t.priority)}</td>
                         <td style="padding:11px 14px">${nivelBadge(t.nivel_soporte)}</td>
                         <td style="padding:11px 14px"><span style="font-size:12px;color:var(--t2)">${esc(t.status)||'—'}</span></td>
-                        <td style="padding:11px 14px;color:var(--t2);font-size:12px">${esc(t.owner)||'—'}</td>
+                        <td style="padding:11px 14px;color:var(--t2);font-size:12px">${esc(personName(t.owner))}</td>
                         <td style="padding:11px 14px;font-size:12px">
                           ${isStale?`<span style="display:block;font-size:10px;font-weight:700;color:var(--danger);margin-bottom:3px">⚠ ${Math.floor(daysOld)}d sin actividad</span>`:''}
                           <span style="${isStale?'color:#FCA5A5;font-weight:600':'color:var(--t3)'}">${fmtDate(t.last_contact_at)||'—'}</span>
                         </td>
                       </tr>`;
                     }).join('')
-                  :`<tr><td colspan="${TICKET_COLS.length}" style="padding:48px;text-align:center;color:var(--t3);font-size:12px">Sin tickets para este producto</td></tr>`}
+                  :`<tr><td colspan="${TICKET_COLS.length}" style="padding:48px;text-align:center;color:var(--t3);font-size:12px">Sin tickets para estos filtros</td></tr>`}
               </tbody>
             </table>
           </div>
@@ -1613,22 +2176,17 @@
       return `<span style="display:inline-flex;align-items:center;padding:3px 9px;border-radius:5px;font-size:10px;font-weight:700;letter-spacing:0.04em;background:${c.bg};border:1px solid ${c.br};color:${c.t}">${n}</span>`;
     }
 
+    // Usa ticketProductLabel → badge y filtro nunca discrepan. Texto en tokens
+    // de texto (legible en dark y light); el color de familia va en punto/borde.
     function productBadge(prod) {
       if (!prod) return '<span style="color:var(--t3);font-size:12px">—</span>';
-      const l = prod.toLowerCase();
-      let bg, br, t, label = prod;
-      if (l.includes('specmanager')) {
-        bg='rgba(139,92,246,0.14)'; br='rgba(139,92,246,0.32)'; t='#C4B5FD'; label='SPECManager';
-      } else if (l.includes('xtime') || l.includes('x-time') || l === 'xtime') {
-        bg='rgba(59,107,247,0.14)'; br='rgba(59,107,247,0.32)'; t='#93C5FD'; label='xTime';
-      } else if (l.includes('netsync') || l.includes('net sync')) {
-        bg='rgba(6,182,212,0.14)'; br='rgba(6,182,212,0.32)'; t='#67E8F9'; label='netSync';
-      } else if (l.includes('reparacion') || l.includes('hardware')) {
-        bg='rgba(245,158,11,0.14)'; br='rgba(245,158,11,0.32)'; t='#FCD34D'; label='Hardware';
-      } else {
-        bg='rgba(100,116,139,0.12)'; br='rgba(100,116,139,0.22)'; t='#94A3B8';
-      }
-      return `<span style="display:inline-flex;align-items:center;padding:3px 9px;border-radius:5px;font-size:10px;font-weight:700;letter-spacing:0.04em;background:${bg};border:1px solid ${br};color:${t}">${label}</span>`;
+      const label = ticketProductLabel(prod);
+      const isHw  = label.endsWith(' Hardware');
+      const base  = isHw ? label.replace(' Hardware','') : label;
+      const c     = TICKET_PROD_COLOR[label] || 'var(--c-none)';
+      return `<span title="${esc(prod)}" style="display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border-radius:6px;font-size:10px;font-weight:700;letter-spacing:0.03em;background:color-mix(in srgb, ${c} 14%, transparent);border:1px solid color-mix(in srgb, ${c} 45%, transparent);color:var(--t1);white-space:nowrap">
+        <span style="width:6px;height:6px;border-radius:50%;background:${c};flex-shrink:0"></span>${esc(base)}${isHw ? `<span style="font-size:8.5px;font-weight:800;letter-spacing:0.06em;padding:1px 5px;border-radius:4px;background:rgba(245,158,11,0.20);color:var(--warn)">HW</span>` : ''}
+      </span>`;
     }
 
     function pbar(pct) {
@@ -1946,17 +2504,8 @@
       activeProjectScope = s;
       render();
     };
-    window.setTicketProduct = function(p) {
-      activeTicketProduct = p;
-      render();
-    };
     window.setTicketScope = function(s) {
       activeTicketScope = s;
-      activeTicketProduct = 'Todos';
-      render();
-    };
-    window.setTicketGroup = function(g) {
-      activeTicketGroup = g;
       render();
     };
     window.setTicketPeriod = function(p) {
@@ -1990,14 +2539,6 @@
       if (!isValidISODate(iso)) { alert('Fecha inválida — usá el formato dd/mm/aaaa'); return; }
       ticketDateTo = iso;
       activeTicketPeriod = 'rango';
-      render();
-    };
-    window.setTicketNivel = function(v) {
-      activeTicketNivel = v;
-      render();
-    };
-    window.setTicketStatus = function(v) {
-      activeTicketStatus = v;
       render();
     };
     window.setTicketClientFilter = function(v) {
@@ -2305,70 +2846,7 @@
       document.getElementById('hist-list').innerHTML = renderHistList();
     };
 
-    // ── SECCIÓN: PLANIFICACIÓN SEMANAL DEL EQUIPO ──────────────────────
-    const TASK_STATUS_CYCLE = { pendiente:'en_progreso', en_progreso:'completado', completado:'pendiente' };
-    const TASK_STATUS_LABEL = { pendiente:'Pendiente', en_progreso:'En progreso', completado:'Completado', cancelado:'Cancelado' };
-    const TASK_STATUS_BG    = { pendiente:'rgba(245,158,11,0.15)', en_progreso:'rgba(59,107,247,0.18)', completado:'rgba(16,185,129,0.15)', cancelado:'rgba(239,68,68,0.15)' };
-    const TASK_STATUS_FG    = { pendiente:'var(--warn)', en_progreso:'var(--acc)', completado:'var(--success)', cancelado:'var(--danger)' };
-    const TASK_PRIO_COLOR   = { baja:'var(--success)', media:'var(--acc)', alta:'var(--warn)', urgente:'var(--danger)' };
-    const TASK_PRIO_LABEL   = { baja:'Baja', media:'Media', alta:'Alta', urgente:'Urgente' };
-    const TASK_PRIO_ORDER   = { urgente:0, alta:1, media:2, baja:3 };
-    const TASK_ST_ORDER     = { pendiente:0, en_progreso:1, completado:2, cancelado:3 };
-    const TASK_STATUSES_F   = ['Todos','pendiente','en_progreso','completado','cancelado'];
-    const TASK_VIEWS        = [{id:'tablero',label:'Tablero'},{id:'tabla',label:'Tabla'}];
-    const TASK_GROUPS       = [{id:'assignee',label:'Por miembro'},{id:'priority',label:'Por prioridad'}];
-    const TASK_PRIO_KEYS    = ['urgente','alta','media','baja']; // orden fijo de columnas al agrupar por prioridad
-
-    // Equipo canónico: define las columnas del tablero. Un miembro sin tareas
-    // igual tiene columna (columna vacía = señal útil en la reunión semanal).
-    const TEAM_MEMBERS = ['Pablo Frisardi', 'Gustavo Ernesto', 'Guido Rienzo', 'Humberto Navarro', 'Nazareno Sanchez'];
-    // Alias explícitos (clave normalizada → nombre canónico). NO se hace merge
-    // automático por primer token: si mañana entra otro Pablo, se mezclarían.
-    const TASK_ASSIGNEE_ALIAS = {
-      'pablo':    'Pablo Frisardi',
-      'gustavo':  'Gustavo Ernesto',
-      'guido':    'Guido Rienzo',
-      'humberto': 'Humberto Navarro',
-      'nazareno': 'Nazareno Sanchez',
-    };
-    const UNASSIGNED   = 'Sin asignar';
-    const TASK_COLORS  = ['var(--acc)','var(--acc2)','var(--acc3)','var(--success)','var(--warn)','var(--danger)'];
-
-    // ── Fechas ─────────────────────────────────────────────────────────
-    // due_date es DATE: new Date('2026-09-04') parsea como medianoche UTC y en
-    // AR (UTC-3) retrocede al 03, moviendo la tarea de semana. Siempre mediodía.
-    function dueOf(t)      { return t.due_date ? new Date(t.due_date + 'T12:00:00') : null; }
-    function isOpenTask(t) { return !['completado','cancelado'].includes(t.status); }
-    function weekStartOf(offset = 0) {
-      const d = new Date();
-      d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + offset * 7);
-      d.setHours(0,0,0,0);
-      return d;
-    }
-    function weekEndOf(ws) { const e = new Date(ws); e.setDate(e.getDate()+6); e.setHours(23,59,59,999); return e; }
-    function ymd(d) {
-      return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
-    }
-    function isoWeekNum(d) {
-      const t = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-      t.setDate(t.getDate() + 3 - ((t.getDay() + 6) % 7));
-      const week1 = new Date(t.getFullYear(), 0, 4);
-      return 1 + Math.round(((t - week1) / 86400000 - 3 + ((week1.getDay() + 6) % 7)) / 7);
-    }
-    const MONTHS_ABBR = ['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
-    function weekRangeLabel(ws, we) {
-      const sameYear = ws.getFullYear() === we.getFullYear();
-      if (ws.getMonth() === we.getMonth() && sameYear)
-        return ws.getDate() + ' – ' + we.getDate() + ' ' + MONTHS_ABBR[we.getMonth()] + ' ' + we.getFullYear();
-      const a = ws.getDate() + ' ' + MONTHS_ABBR[ws.getMonth()] + (sameYear ? '' : ' ' + ws.getFullYear());
-      return a + ' – ' + we.getDate() + ' ' + MONTHS_ABBR[we.getMonth()] + ' ' + we.getFullYear();
-    }
-    function weekOffsetLabel(o) {
-      if (o === 0)  return 'ESTA SEMANA';
-      if (o === 1)  return 'PRÓXIMA SEMANA';
-      if (o === -1) return 'SEMANA PASADA';
-      return o > 0 ? 'EN ' + o + ' SEMANAS' : 'HACE ' + Math.abs(o) + ' SEMANAS';
-    }
+    // ── Helpers de formato compartidos ─────────────────────────────────
     // dd/mm/aaaa — mismo criterio que fmtDate() para el resto de la app
     // (CLAUDE.md: fechas siempre en formato absoluto, nunca relativas).
     function dmy(s) {
@@ -2376,699 +2854,10 @@
       const [y, m, d] = s.split('-');
       return `${d}/${m}/${y}`;
     }
-
-    // ── Responsables: canonicalización, orden y color estables ─────────
-    function normKey(s) {
-      return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g,'')
-        .toLowerCase().replace(/\s+/g,' ').trim();
-    }
-    function canonAssignee(raw) {
-      const k = normKey(raw);
-      if (!k) return UNASSIGNED;
-      if (TASK_ASSIGNEE_ALIAS[k]) return TASK_ASSIGNEE_ALIAS[k];
-      const hit = TEAM_MEMBERS.find(m => normKey(m) === k);
-      return hit || String(raw).trim();   // desconocido: se respeta, nunca se descarta
-    }
-    // Ranking sobre el dataset COMPLETO (mismo criterio que buildGroupColorMap):
-    // así el color y la posición de cada persona no cambian al navegar semanas
-    // ni al filtrar; solo cambia el contenido de su columna.
-    function buildAssigneeOrder(allTasks) {
-      const totals = {};
-      for (const t of allTasks) { const a = canonAssignee(t.assignee); totals[a] = (totals[a]||0)+1; }
-      const ranked = Object.keys(totals)
-        .filter(a => a !== UNASSIGNED)
-        .sort((x,y) => (totals[y]-totals[x]) || x.localeCompare(y));
-      for (const m of TEAM_MEMBERS) if (!ranked.includes(m)) ranked.push(m);
-      if (totals[UNASSIGNED]) ranked.push(UNASSIGNED);
-      return ranked;
-    }
-    function assigneeColor(name, order) {
-      if (name === UNASSIGNED) return 'var(--t3)';
-      const i = order.indexOf(name);
-      return TASK_COLORS[(i < 0 ? 0 : i) % TASK_COLORS.length];
-    }
-    function initialsOf(name) {
-      if (name === UNASSIGNED) return '—';
-      const p = String(name).trim().split(/\s+/);
-      return (((p[0]||'')[0]||'') + ((p[1]||'')[0]||'')).toUpperCase() || '?';
-    }
     // Escapa para usar dentro de un string JS que a su vez vive en un atributo HTML
     function jsArg(s) {
       return esc(String(s == null ? '' : s).replace(/\\/g,'\\\\').replace(/'/g,"\\'"));
     }
-
-    // ── Bucketing semanal ──────────────────────────────────────────────
-    // No hay columna de semana: se deriva de due_date. Las tareas abiertas sin
-    // fecha, o vencidas de semanas anteriores, se muestran en la semana actual,
-    // así ninguna tarea abierta queda invisible al navegar.
-    function buildWeekBuckets(tasks, offset) {
-      const ws = weekStartOf(offset), we = weekEndOf(ws);
-      const isCurrent = offset === 0;
-      const inWeek = [], carry = [], noDate = [];
-      for (const t of tasks) {
-        const d = dueOf(t);
-        if (d && d >= ws && d <= we)                        inWeek.push(t);
-        else if (!d && isOpenTask(t) && isCurrent)          noDate.push(t);
-        else if (d && d < ws && isOpenTask(t) && isCurrent) carry.push(t);
-      }
-      // cerradas al fondo, luego prioridad, luego fecha
-      const cmp = (a,b) =>
-        ((TASK_ST_ORDER[a.status] >= 2) - (TASK_ST_ORDER[b.status] >= 2)) ||
-        ((TASK_PRIO_ORDER[a.priority] ?? 2) - (TASK_PRIO_ORDER[b.priority] ?? 2)) ||
-        ((dueOf(a) || 0) - (dueOf(b) || 0));
-      inWeek.sort(cmp); carry.sort(cmp); noDate.sort(cmp);
-      return { ws, we, isCurrent, inWeek, carry, noDate, all: [...inWeek, ...carry, ...noDate] };
-    }
-
-    // ── Render ─────────────────────────────────────────────────────────
-    function statusChipHtml(t) {
-      const next = TASK_STATUS_CYCLE[t.status];
-      const base = `padding:4px 10px;border-radius:99px;font-size:10px;font-weight:700;letter-spacing:0.04em;background:${TASK_STATUS_BG[t.status]||'var(--row-b)'};color:${TASK_STATUS_FG[t.status]||'var(--t2)'}`;
-      if (!canEdit() || !next)
-        return `<span style="${base}">${TASK_STATUS_LABEL[t.status]||esc(t.status)}</span>`;
-      return `<button onclick="event.stopPropagation();cycleTaskStatus('${t.id}','${next}')" title="Click para avanzar"
-        style="${base};border:none;cursor:pointer;font-family:inherit;transition:opacity 0.15s"
-        onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">${TASK_STATUS_LABEL[t.status]}</button>`;
-    }
-
-    function taskCard(t, kind) {
-      const prioC   = TASK_PRIO_COLOR[t.priority] || 'var(--t3)';
-      const done    = t.status === 'completado';
-      const overdue = kind === 'carry';
-      // Arrastrable solo para admin: soltarla sobre otra columna la reasigna
-      // (ver dropAttrs en renderTareasTablero / dropTaskOnAssignee).
-      const dragAttrs = canEdit() ? `draggable="true" ondragstart="event.dataTransfer.setData('text/plain','${t.id}')"` : '';
-      return `
-        <div class="glass-sm ch" style="border-radius:9px;padding:8px 9px;border-left:3px solid ${prioC};${done?'opacity:0.58;':''}${overdue?'background:rgba(239,68,68,0.05);':''}${kind==='nodate'?'border-left-style:dashed;':''}${canEdit()?'cursor:pointer;':''}"
-             ${dragAttrs} ${canEdit()?`onclick="openTaskModal('${t.id}')"`:''}>
-          <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
-            <span style="padding:2px 7px;border-radius:99px;font-size:9px;font-weight:800;letter-spacing:0.05em;background:${prioC}22;color:${prioC}">${TASK_PRIO_LABEL[t.priority]||esc(t.priority)}</span>
-            <span style="margin-left:auto;font-size:11px;font-weight:800;font-family:var(--font-mono);color:${overdue?'var(--danger)':'var(--t1)'};white-space:nowrap">${overdue?'⚠ ':''}${dmy(t.due_date)}</span>
-          </div>
-          <div style="display:flex;align-items:flex-start;gap:6px">
-            ${canEdit() ? `<input type="checkbox" ${done?'checked':''} onclick="event.stopPropagation()" onchange="event.stopPropagation();toggleTaskDone('${t.id}',this.checked)"
-              title="Marcar como completada" style="width:14px;height:14px;margin-top:2px;accent-color:var(--acc);cursor:pointer;flex-shrink:0">` : ''}
-            <div style="font-size:12.5px;font-weight:600;line-height:1.3;color:${done?'var(--t3)':'var(--t1)'};${done?'text-decoration:line-through;':''}display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;flex:1;min-width:0">${esc(t.title)}</div>
-          </div>
-          ${t.next_step ? `<div style="margin-top:6px;padding:5px 7px;border-radius:6px;background:var(--row-b);border-left:2px solid var(--acc2);font-size:10.5px;line-height:1.35;color:var(--t2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden"><span style="color:var(--acc2);font-weight:700">→</span> ${esc(t.next_step)}</div>` : ''}
-          <div style="display:flex;align-items:center;gap:5px;margin-top:6px">
-            ${statusChipHtml(t)}
-            ${canEdit() ? `<button onclick="event.stopPropagation();deleteTask('${t.id}')" title="Eliminar"
-              style="margin-left:auto;padding:3px 7px;border-radius:6px;border:1px solid var(--b1);background:transparent;color:var(--t3);cursor:pointer;font-size:10px;font-family:inherit;transition:all 0.15s"
-              onmouseover="this.style.borderColor='var(--danger)';this.style.color='var(--danger)'"
-              onmouseout="this.style.borderColor='var(--b1)';this.style.color='var(--t3)'">✕</button>` : ''}
-          </div>
-        </div>`;
-    }
-
-    function colDivider(label, color) {
-      return `<div style="display:flex;align-items:center;gap:7px;margin:4px 0 1px">
-        <span style="font-size:8.5px;font-weight:800;letter-spacing:0.1em;color:${color}">${label}</span>
-        <span style="flex:1;height:1px;background:var(--card-b)"></span>
-      </div>`;
-    }
-
-    // Despachador: el tablero se puede agrupar por persona (default) o por
-    // prioridad — decisión del usuario, misma semana visible para las dos.
-    function renderTareasTablero(b, order, filterAssignee, groupBy) {
-      return groupBy === 'priority'
-        ? renderTareasTableroPorPrioridad(b)
-        : renderTareasTableroPorMiembro(b, order, filterAssignee);
-    }
-
-    function renderTareasTableroPorMiembro(b, order, filterAssignee) {
-      const groupsOf = list => {
-        const m = {};
-        for (const t of list) { const a = canonAssignee(t.assignee); (m[a] = m[a] || []).push(t); }
-        return m;
-      };
-      const gWeek = groupsOf(b.inWeek), gCarry = groupsOf(b.carry), gNo = groupsOf(b.noDate);
-      // Con un filtro de responsable activo, mostrar SOLO esa columna (el resto
-      // desaparece) — los grupos ya vienen pre-filtrados desde renderTareas().
-      const visible = (filterAssignee && filterAssignee !== 'Todos')
-        ? [filterAssignee]
-        : order.filter(a => TEAM_MEMBERS.includes(a) || gWeek[a] || gCarry[a] || gNo[a]);
-      if (!visible.length)
-        return `<div class="glass" style="border-radius:12px;padding:48px;text-align:center;color:var(--t3);font-size:12px">Sin tareas para esta semana.</div>`;
-
-      // Viernes de la semana visible: precarga sensata al crear desde una columna
-      const defDue = new Date(b.ws); defDue.setDate(defDue.getDate() + 4);
-
-      // auto-fit (no grid-auto-flow:column) para que las columnas se achiquen y
-      // quepan todas en una fila a medida que crece el equipo, en vez de forzar
-      // scroll horizontal apenas se pasa de ~4-5 personas. overflow-x se deja
-      // como red de seguridad para viewports muy angostos.
-      return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:11px;overflow-x:auto;padding-bottom:10px;align-items:start">
-        ${visible.map(name => {
-          const color  = assigneeColor(name, order);
-          const w = gWeek[name]||[], c = gCarry[name]||[], n = gNo[name]||[];
-          const total  = w.length + c.length + n.length;
-          const done   = w.filter(t => t.status === 'completado').length;
-          const extern = name !== UNASSIGNED && !TEAM_MEMBERS.includes(name);
-          // Drop zone: soltar una tarjeta acá la reasigna a esta persona (solo admin)
-          const dropAttrs = canEdit() ? `ondragover="event.preventDefault();this.style.background='rgba(59,107,247,0.06)'"
-            ondragleave="this.style.background=''"
-            ondrop="this.style.background='';dropTaskOnAssignee(event,'${jsArg(name)}')"` : '';
-          return `
-          <div class="glass" style="border-radius:14px;overflow:hidden;display:flex;flex-direction:column">
-            <div style="position:relative;padding:9px 10px;border-bottom:1px solid var(--card-b);display:flex;align-items:center;gap:7px">
-              <div style="position:absolute;top:0;left:0;right:0;height:2.5px;background:linear-gradient(90deg,${color},transparent)"></div>
-              <div style="width:23px;height:23px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;background:${color}22;color:${color}">${initialsOf(name)}</div>
-              <div style="min-width:0">
-                <div style="font-size:11.5px;font-weight:700;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(name)}${extern?` <span title="Responsable fuera del equipo configurado" style="color:var(--warn)">⚠</span>`:''}</div>
-                <div style="font-size:9px;color:var(--t3);font-weight:600;margin-top:1px">${total} tarea${total!==1?'s':''}${done?` · ${done} ✓`:''}</div>
-              </div>
-              ${canEdit() ? `<button onclick="openTaskModal(null,'${jsArg(name === UNASSIGNED ? '' : name)}','${ymd(defDue)}')" title="Nueva tarea para ${esc(name)}"
-                style="margin-left:auto;width:21px;height:21px;border-radius:6px;border:1px solid var(--b1);background:transparent;color:var(--t3);cursor:pointer;font-size:14px;line-height:1;font-family:inherit;flex-shrink:0;transition:all 0.15s"
-                onmouseover="this.style.borderColor='var(--acc)';this.style.color='var(--acc)'"
-                onmouseout="this.style.borderColor='var(--b1)';this.style.color='var(--t3)'">+</button>` : ''}
-            </div>
-            <div style="padding:8px;display:flex;flex-direction:column;gap:6px;max-height:62vh;overflow-y:auto;transition:background 0.15s" ${dropAttrs}>
-              ${w.length ? w.map(t => taskCard(t,'week')).join('')
-                         : `<div style="padding:16px 4px;text-align:center;font-size:10.5px;color:var(--t3)">Sin tareas esta semana</div>`}
-              ${c.length ? colDivider('ARRASTRE','var(--danger)') + c.map(t => taskCard(t,'carry')).join('') : ''}
-              ${n.length ? colDivider('SIN FECHA','var(--t3)')    + n.map(t => taskCard(t,'nodate')).join('') : ''}
-            </div>
-          </div>`;
-        }).join('')}
-      </div>`;
-    }
-
-    // Columnas fijas (urgente→baja), siempre las 4 visibles — mismo criterio que
-    // las columnas de persona (una prioridad sin tareas también es información).
-    function renderTareasTableroPorPrioridad(b) {
-      const groupsOf = list => {
-        const m = {};
-        for (const t of list) { const p = t.priority || 'media'; (m[p] = m[p] || []).push(t); }
-        return m;
-      };
-      const gWeek = groupsOf(b.inWeek), gCarry = groupsOf(b.carry), gNo = groupsOf(b.noDate);
-      const defDue = new Date(b.ws); defDue.setDate(defDue.getDate() + 4);
-
-      return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:11px;overflow-x:auto;padding-bottom:10px;align-items:start">
-        ${TASK_PRIO_KEYS.map(p => {
-          const color = TASK_PRIO_COLOR[p];
-          const w = gWeek[p]||[], c = gCarry[p]||[], n = gNo[p]||[];
-          const total = w.length + c.length + n.length;
-          const done  = w.filter(t => t.status === 'completado').length;
-          // Drop zone: soltar una tarjeta acá cambia su prioridad (solo admin)
-          const dropAttrs = canEdit() ? `ondragover="event.preventDefault();this.style.background='rgba(59,107,247,0.06)'"
-            ondragleave="this.style.background=''"
-            ondrop="this.style.background='';dropTaskOnPriority(event,'${p}')"` : '';
-          return `
-          <div class="glass" style="border-radius:14px;overflow:hidden;display:flex;flex-direction:column">
-            <div style="position:relative;padding:9px 10px;border-bottom:1px solid var(--card-b);display:flex;align-items:center;gap:7px">
-              <div style="position:absolute;top:0;left:0;right:0;height:2.5px;background:linear-gradient(90deg,${color},transparent)"></div>
-              <div style="width:23px;height:23px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;background:${color}22;color:${color}">${TASK_PRIO_LABEL[p][0]}</div>
-              <div style="min-width:0">
-                <div style="font-size:11.5px;font-weight:700;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${TASK_PRIO_LABEL[p]}</div>
-                <div style="font-size:9px;color:var(--t3);font-weight:600;margin-top:1px">${total} tarea${total!==1?'s':''}${done?` · ${done} ✓`:''}</div>
-              </div>
-              ${canEdit() ? `<button onclick="openTaskModal(null,'','${ymd(defDue)}','${p}')" title="Nueva tarea ${TASK_PRIO_LABEL[p]}"
-                style="margin-left:auto;width:21px;height:21px;border-radius:6px;border:1px solid var(--b1);background:transparent;color:var(--t3);cursor:pointer;font-size:14px;line-height:1;font-family:inherit;flex-shrink:0;transition:all 0.15s"
-                onmouseover="this.style.borderColor='var(--acc)';this.style.color='var(--acc)'"
-                onmouseout="this.style.borderColor='var(--b1)';this.style.color='var(--t3)'">+</button>` : ''}
-            </div>
-            <div style="padding:8px;display:flex;flex-direction:column;gap:6px;max-height:62vh;overflow-y:auto;transition:background 0.15s" ${dropAttrs}>
-              ${w.length ? w.map(t => taskCard(t,'week')).join('')
-                         : `<div style="padding:16px 4px;text-align:center;font-size:10.5px;color:var(--t3)">Sin tareas esta semana</div>`}
-              ${c.length ? colDivider('ARRASTRE','var(--danger)') + c.map(t => taskCard(t,'carry')).join('') : ''}
-              ${n.length ? colDivider('SIN FECHA','var(--t3)')    + n.map(t => taskCard(t,'nodate')).join('') : ''}
-            </div>
-          </div>`;
-        }).join('')}
-      </div>`;
-    }
-
-    function renderTareasTabla(b) {
-      const rows = sortData(b.all, 'tareas');
-      if (!rows.length)
-        return `<div class="glass" style="border-radius:12px;padding:48px;text-align:center;color:var(--t3);font-size:12px">Sin tareas para esta semana.</div>`;
-      const today = new Date(); today.setHours(0,0,0,0);
-      return `<div class="glass" style="border-radius:12px;overflow-x:auto">
-        <table style="width:100%;border-collapse:collapse;font-size:12px;min-width:880px">
-          <thead><tr style="border-bottom:1px solid var(--b1)">
-            ${sortTh('tareas','title','Tarea')}
-            ${sortTh('tareas','assignee','Responsable')}
-            <th style="text-align:left;padding:10px 16px;font-size:10px;font-weight:700;letter-spacing:0.08em;color:var(--t3)">PRÓXIMO PASO</th>
-            ${sortTh('tareas','priority','Prioridad')}
-            ${sortTh('tareas','status','Estado')}
-            ${sortTh('tareas','due_date','Vence')}
-            ${canEdit() ? '<th></th>' : ''}
-          </tr></thead>
-          <tbody>
-            ${rows.map((t, idx) => {
-              const d       = dueOf(t);
-              const overdue = d && isOpenTask(t) && d < today;
-              const done    = t.status === 'completado';
-              const prioC   = TASK_PRIO_COLOR[t.priority] || 'var(--t3)';
-              return `<tr style="border-bottom:1px solid var(--b1);background:${overdue?'rgba(239,68,68,0.06)':(idx%2?'var(--row-b)':'transparent')};${overdue?'border-left:3px solid var(--danger);':''}">
-                <td style="padding:12px 16px;max-width:280px">
-                  <div style="display:flex;align-items:flex-start;gap:8px">
-                    ${canEdit() ? `<input type="checkbox" ${done?'checked':''} onchange="toggleTaskDone('${t.id}',this.checked)"
-                      title="Marcar como completada" style="width:14px;height:14px;margin-top:3px;accent-color:var(--acc);cursor:pointer;flex-shrink:0">` : ''}
-                    <div style="min-width:0">
-                      <div style="font-weight:600;color:${done?'var(--t3)':'var(--t1)'};${done?'text-decoration:line-through':''}">${esc(t.title)}</div>
-                      ${t.description?`<div style="font-size:11px;color:var(--t3);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px">${esc(t.description)}</div>`:''}
-                    </div>
-                  </div>
-                </td>
-                <td style="padding:12px 16px;color:var(--acc);font-weight:600;white-space:nowrap">${esc(canonAssignee(t.assignee))}</td>
-                <td style="padding:12px 16px;color:var(--t2);max-width:250px"><span style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(t.next_step)||'—'}</span></td>
-                <td style="padding:12px 16px"><span style="padding:3px 9px;border-radius:99px;font-size:10px;font-weight:700;letter-spacing:0.05em;background:${prioC}22;color:${prioC}">${TASK_PRIO_LABEL[t.priority]||esc(t.priority)}</span></td>
-                <td style="padding:12px 16px">${statusChipHtml(t)}</td>
-                <td style="padding:12px 16px;color:${overdue?'var(--danger)':'var(--t1)'};font-weight:${overdue?'700':'600'};font-family:var(--font-mono);white-space:nowrap">${overdue?'⚠ ':''}${t.due_date?dmy(t.due_date):'—'}</td>
-                ${canEdit() ? `<td style="padding:12px 16px;white-space:nowrap;text-align:right">
-                  <button onclick="openTaskModal('${t.id}')" style="padding:4px 9px;border-radius:6px;border:1px solid var(--b1);background:transparent;color:var(--t2);cursor:pointer;font-size:11px;font-family:inherit;margin-right:4px;transition:all 0.15s"
-                    onmouseover="this.style.borderColor='var(--acc)';this.style.color='var(--acc)'" onmouseout="this.style.borderColor='var(--b1)';this.style.color='var(--t2)'">Editar</button>
-                  <button onclick="deleteTask('${t.id}')" style="padding:4px 9px;border-radius:6px;border:1px solid var(--b1);background:transparent;color:var(--t3);cursor:pointer;font-size:11px;font-family:inherit;transition:all 0.15s"
-                    onmouseover="this.style.borderColor='var(--danger)';this.style.color='var(--danger)'" onmouseout="this.style.borderColor='var(--b1)';this.style.color='var(--t3)'">✕</button>
-                </td>` : ''}
-              </tr>`;
-            }).join('')}
-          </tbody>
-        </table>
-      </div>`;
-    }
-
-    function renderTareas() {
-      const order = buildAssigneeOrder(D.tasks);
-
-      let base = D.tasks;
-      if (activeTaskStatus   !== 'Todos') base = base.filter(t => t.status === activeTaskStatus);
-      if (activeTaskAssignee !== 'Todos') base = base.filter(t => canonAssignee(t.assignee) === activeTaskAssignee);
-
-      const b = buildWeekBuckets(base, taskWeekOffset);
-      window._tareasExportData = { rows: b.all, ws: b.ws, we: b.we, order };
-
-      const inProg = b.inWeek.filter(t => t.status === 'en_progreso').length;
-      const done   = b.inWeek.filter(t => t.status === 'completado').length;
-
-      const pillBtn = (label, active, onclick) =>
-        `<button onclick="${onclick}" style="padding:5px 12px;border-radius:99px;font-size:11px;font-weight:600;letter-spacing:0.03em;border:1px solid transparent;cursor:pointer;font-family:inherit;transition:all 0.15s;${active ? 'background:rgba(59,107,247,0.22);color:var(--t1);border-color:rgba(59,107,247,0.32)' : 'background:transparent;color:var(--t3)'}">${label}</button>`;
-
-      const stats = [
-        { label:'De la semana', val:b.inWeek.length, icon:svgList,   color:'var(--acc)',     show:true },
-        { label:'En progreso',  val:inProg,          icon:svgWrench, color:'var(--acc2)',    show:true },
-        { label:'Completadas',  val:done,            icon:svgCheck,  color:'var(--success)', show:true },
-        { label:'Arrastre',     val:b.carry.length,  icon:svgAlert,  color:'var(--danger)',  show:b.isCurrent && b.carry.length > 0 },
-        { label:'Sin fecha',    val:b.noDate.length, icon:svgClock,  color:'var(--t3)',      show:b.isCurrent && b.noDate.length > 0 },
-      ].filter(s => s.show);
-
-      return `
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:12px">
-          <p class="sec-label" style="color:var(--t3);margin:0">PLANIFICACIÓN DEL EQUIPO</p>
-          <div style="display:flex;align-items:center;gap:6px">
-            <button onclick="exportTareasExcel()" title="Exportar a Excel (.xlsx)" style="display:flex;align-items:center;gap:5px;padding:5px 11px;border-radius:8px;border:1px solid rgba(16,185,129,0.3);background:rgba(16,185,129,0.08);color:#6EE7B7;font-size:11px;font-weight:600;font-family:inherit;cursor:pointer;transition:all 0.15s" onmouseover="this.style.background='rgba(16,185,129,0.18)'" onmouseout="this.style.background='rgba(16,185,129,0.08)'">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Excel
-            </button>
-            <button onclick="exportTareasPDF()" title="Exportar a PDF / Imprimir" style="display:flex;align-items:center;gap:5px;padding:5px 11px;border-radius:8px;border:1px solid rgba(239,68,68,0.3);background:rgba(239,68,68,0.08);color:#FCA5A5;font-size:11px;font-weight:600;font-family:inherit;cursor:pointer;transition:all 0.15s" onmouseover="this.style.background='rgba(239,68,68,0.18)'" onmouseout="this.style.background='rgba(239,68,68,0.08)'">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>PDF
-            </button>
-            ${canEdit() ? `<button onclick="openTaskModal(null)"
-              style="margin-left:6px;padding:8px 18px;border-radius:8px;background:var(--acc);color:#fff;border:none;cursor:pointer;font-size:12px;font-weight:600;font-family:inherit;letter-spacing:0.04em;transition:opacity 0.15s"
-              onmouseover="this.style.opacity='0.82'" onmouseout="this.style.opacity='1'">+ Nueva Tarea</button>` : ''}
-          </div>
-        </div>
-
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
-          <div class="glass-sm" style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:12px">
-            <button onclick="shiftTaskWeek(-1)" title="Semana anterior" style="width:28px;height:28px;border-radius:8px;border:1px solid var(--b1);background:transparent;color:var(--t2);cursor:pointer;font-size:15px;line-height:1;font-family:inherit;transition:all 0.15s" onmouseover="this.style.borderColor='var(--acc)';this.style.color='var(--acc)'" onmouseout="this.style.borderColor='var(--b1)';this.style.color='var(--t2)'">‹</button>
-            <div style="min-width:196px;text-align:center">
-              <div style="font-size:12px;font-weight:700;color:var(--t1);letter-spacing:0.02em">${weekRangeLabel(b.ws, b.we)}</div>
-              <div style="font-size:9px;font-weight:700;letter-spacing:0.08em;color:${b.isCurrent?'var(--acc)':'var(--t3)'};margin-top:2px">SEMANA ${isoWeekNum(b.ws)} · ${weekOffsetLabel(taskWeekOffset)}</div>
-            </div>
-            <button onclick="shiftTaskWeek(1)" title="Semana siguiente" style="width:28px;height:28px;border-radius:8px;border:1px solid var(--b1);background:transparent;color:var(--t2);cursor:pointer;font-size:15px;line-height:1;font-family:inherit;transition:all 0.15s" onmouseover="this.style.borderColor='var(--acc)';this.style.color='var(--acc)'" onmouseout="this.style.borderColor='var(--b1)';this.style.color='var(--t2)'">›</button>
-            ${taskWeekOffset !== 0 ? `<button onclick="goTaskWeek(0)" style="margin-left:2px;padding:5px 12px;border-radius:8px;border:1px solid rgba(59,107,247,0.32);background:rgba(59,107,247,0.14);color:#93C5FD;cursor:pointer;font-size:11px;font-weight:700;font-family:inherit">Hoy</button>` : ''}
-          </div>
-
-          ${stats.map(s => `
-            <div class="glass" style="border-radius:9px;padding:6px 12px;display:flex;align-items:center;gap:8px;position:relative;overflow:hidden;min-width:108px">
-              <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,${s.color},transparent)"></div>
-              <div style="width:21px;height:21px;border-radius:6px;background:${s.color}22;display:flex;align-items:center;justify-content:center;color:${s.color};flex-shrink:0">${s.icon}</div>
-              <div>
-                <div style="font-size:15px;font-weight:800;color:var(--t1);line-height:1;letter-spacing:-0.02em">${s.val}</div>
-                <div style="font-size:9px;color:var(--t3);margin-top:1px;font-weight:600;letter-spacing:0.04em">${s.label}</div>
-              </div>
-            </div>`).join('')}
-        </div>
-
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center">
-          <div style="display:flex;gap:4px;padding:3px;border-radius:99px;background:var(--row-b);border:1px solid var(--pill-br)">
-            ${TASK_VIEWS.map(v => pillBtn(v.label, taskView===v.id, `setTaskView('${v.id}')`)).join('')}
-          </div>
-          ${taskView === 'tablero' ? `<div style="display:flex;gap:4px;padding:3px;border-radius:99px;background:var(--row-b);border:1px solid var(--pill-br)">
-            ${TASK_GROUPS.map(g => pillBtn(g.label, taskGroupBy===g.id, `setTaskGroupBy('${g.id}')`)).join('')}
-          </div>` : ''}
-          <div style="display:flex;gap:4px;padding:3px;border-radius:99px;background:var(--row-b);border:1px solid var(--pill-br)">
-            ${TASK_STATUSES_F.map(st => pillBtn(st==='Todos'?'Todos':TASK_STATUS_LABEL[st], activeTaskStatus===st, `setTaskStatusFilter('${st}')`)).join('')}
-          </div>
-          <div style="display:flex;gap:4px;padding:3px;border-radius:99px;background:var(--row-b);border:1px solid var(--pill-br);flex-wrap:wrap">
-            ${['Todos', ...order].map(a => pillBtn(a==='Todos'?'Todos':esc(a), activeTaskAssignee===a, `setTaskAssigneeFilter('${jsArg(a)}')`)).join('')}
-          </div>
-          <span style="font-size:11px;color:var(--t3)">${b.all.length} en vista · ${D.tasks.length} total</span>
-        </div>
-
-        ${taskView === 'tablero' ? renderTareasTablero(b, order, activeTaskAssignee, taskGroupBy) : renderTareasTabla(b)}
-        ${canEdit() ? taskModalHtml() : ''}
-      `;
-    }
-
-    function taskModalHtml() {
-      const fieldCss  = 'width:100%;border-radius:8px;padding:9px 12px;font-size:13px;color:var(--t1);background:var(--row-b);border:1px solid var(--b1);font-family:inherit;box-sizing:border-box;outline:none;transition:border-color 0.15s';
-      const selectCss = fieldCss.replace('background:var(--row-b)', 'background:var(--s1)');
-      const labelCss  = 'display:block;font-size:10px;font-weight:700;color:var(--t3);letter-spacing:0.08em;margin-bottom:6px';
-      return `
-        <div id="task-modal" onclick="if(event.target===this)closeTaskModal()"
-          style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);backdrop-filter:blur(6px);z-index:1000;align-items:center;justify-content:center;padding:20px">
-          <div class="glass" style="border-radius:16px;padding:32px;width:100%;max-width:540px;max-height:90vh;overflow-y:auto" onclick="event.stopPropagation()">
-            <h3 id="task-modal-title" style="font-size:16px;font-weight:700;color:var(--t1);margin:0 0 24px">Nueva Tarea</h3>
-            <input type="hidden" id="task-id-input">
-            <div style="display:flex;flex-direction:column;gap:16px">
-              <div>
-                <label style="${labelCss}">TÍTULO *</label>
-                <input id="task-title-input" type="text" placeholder="Descripción de la tarea…" style="${fieldCss}"
-                  onfocus="this.style.borderColor='rgba(59,107,247,0.5)'" onblur="this.style.borderColor=''">
-              </div>
-              <div>
-                <label style="${labelCss}">PRÓXIMO PASO</label>
-                <textarea id="task-next-input" placeholder="Qué sigue…" rows="2" style="${fieldCss};resize:vertical"
-                  onfocus="this.style.borderColor='rgba(59,107,247,0.5)'" onblur="this.style.borderColor=''"></textarea>
-              </div>
-              <div>
-                <label style="${labelCss}">DESCRIPCIÓN</label>
-                <textarea id="task-desc-input" placeholder="Detalles adicionales…" rows="3" style="${fieldCss};resize:vertical"
-                  onfocus="this.style.borderColor='rgba(59,107,247,0.5)'" onblur="this.style.borderColor=''"></textarea>
-              </div>
-              <div>
-                <label style="${labelCss}">RESPONSABLE</label>
-                <input id="task-assignee-input" type="text" list="task-assignee-list" placeholder="Nombre…" style="${fieldCss}"
-                  onfocus="this.style.borderColor='rgba(59,107,247,0.5)'" onblur="this.style.borderColor=''">
-                <datalist id="task-assignee-list">
-                  ${TEAM_MEMBERS.map(m => `<option value="${esc(m)}"></option>`).join('')}
-                </datalist>
-              </div>
-              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
-                <div>
-                  <label style="${labelCss}">PRIORIDAD</label>
-                  <select id="task-prio-input" style="${selectCss}">
-                    ${['baja','media','alta','urgente'].map(p => `<option value="${p}">${TASK_PRIO_LABEL[p]}</option>`).join('')}
-                  </select>
-                </div>
-                <div>
-                  <label style="${labelCss}">ESTADO</label>
-                  <select id="task-status-input" style="${selectCss}">
-                    ${['pendiente','en_progreso','completado','cancelado'].map(st => `<option value="${st}">${TASK_STATUS_LABEL[st]}</option>`).join('')}
-                  </select>
-                </div>
-                <div>
-                  <label style="${labelCss}">VENCE</label>
-                  <input id="task-due-input" type="date" style="${selectCss}"
-                    onfocus="this.style.borderColor='rgba(59,107,247,0.5)'" onblur="this.style.borderColor=''">
-                </div>
-              </div>
-            </div>
-            <div id="task-history" style="display:none;margin-top:18px;padding-top:14px;border-top:1px solid var(--b1)">
-              <label style="${labelCss}">HISTORIAL</label>
-              <div id="task-history-list" style="display:flex;flex-direction:column;max-height:150px;overflow-y:auto;font-size:11px"></div>
-            </div>
-            <div id="task-modal-error" style="display:none;margin-top:12px;padding:8px 12px;border-radius:8px;background:rgba(239,68,68,0.12);color:#FCA5A5;font-size:12px"></div>
-            <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:24px">
-              <button onclick="closeTaskModal()"
-                style="padding:9px 20px;border-radius:8px;border:1px solid var(--b1);background:transparent;color:var(--t2);cursor:pointer;font-size:12px;font-weight:600;font-family:inherit;transition:all 0.15s">Cancelar</button>
-              <button id="task-submit-btn" onclick="submitTask()"
-                style="padding:9px 20px;border-radius:8px;border:none;background:var(--acc);color:#fff;cursor:pointer;font-size:12px;font-weight:600;font-family:inherit;transition:opacity 0.15s">Guardar</button>
-            </div>
-          </div>
-        </div>`;
-    }
-
-    // Historial de cambios de estado — status_log ya existía para projects/
-    // orders/installations (vía n8n con service_role); acá lo reusamos para
-    // tareas. Solo cambios de estado (no reasignaciones — así se pidió: "cuando
-    // completo la tarea"). Fire-and-forget: un fallo acá no bloquea la acción
-    // principal del usuario, solo se loguea en consola.
-    async function logTaskStatusChange(id, prevStatus, newStatus) {
-      if (!prevStatus || prevStatus === newStatus) return;
-      const task = D.tasks.find(x => x.id === id);
-      const { error } = await sb.from('status_log').insert({
-        entity_type: 'task',
-        entity_id: id,
-        team: task?.team || 'netTime',
-        previous_status: prevStatus,
-        new_status: newStatus,
-        source: 'manual',
-        created_by: myProfile?.full_name || myProfile?.email || null,
-      });
-      if (error) console.error('No se pudo guardar el historial de la tarea:', error.message);
-    }
-
-    async function loadTaskHistory(id) {
-      const wrap = document.getElementById('task-history');
-      const list = document.getElementById('task-history-list');
-      if (!wrap || !list) return;
-      const { data, error } = await sb.from('status_log')
-        .select('previous_status,new_status,created_by,created_at')
-        .eq('entity_type', 'task').eq('entity_id', id)
-        .order('created_at', { ascending: false })
-        .limit(15);
-      if (error || !data || !data.length) { wrap.style.display = 'none'; list.innerHTML = ''; return; }
-      wrap.style.display = 'block';
-      list.innerHTML = data.map(l => `
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--b1)">
-          <span style="color:var(--t2)">${TASK_STATUS_LABEL[l.previous_status]||esc(l.previous_status)||'—'} <span style="color:var(--t3)">→</span> <b style="color:var(--t1)">${TASK_STATUS_LABEL[l.new_status]||esc(l.new_status)}</b></span>
-          <span style="color:var(--t3);white-space:nowrap;font-size:10px">${esc(l.created_by||'—')} · ${fmtDate(l.created_at)}</span>
-        </div>`).join('');
-    }
-
-    // ── Handlers ───────────────────────────────────────────────────────
-    // Doble capa: la UI omite los controles si !canEdit(), y cada handler
-    // guardea igual por si alguien los llama desde la consola. El enforcement
-    // real es RLS — esto solo evita errores crudos de Supabase en pantalla.
-    window.openTaskModal = function(id, presetAssignee = '', presetDue = '', presetPriority = '') {
-      if (!requireAdmin()) return;
-      const modal = document.getElementById('task-modal');
-      if (!modal) return;
-      const isEdit = !!id;
-      document.getElementById('task-modal-title').textContent = isEdit ? 'Editar Tarea' : 'Nueva Tarea';
-      document.getElementById('task-id-input').value = id || '';
-      document.getElementById('task-modal-error').style.display = 'none';
-      const t = isEdit ? D.tasks.find(x => x.id === id) : null;
-      document.getElementById('task-title-input').value    = t?.title       || '';
-      document.getElementById('task-next-input').value     = t?.next_step   || '';
-      document.getElementById('task-desc-input').value     = t?.description || '';
-      document.getElementById('task-assignee-input').value = t ? (t.assignee || '') : presetAssignee;
-      document.getElementById('task-prio-input').value     = t ? (t.priority || 'media') : (presetPriority || 'media');
-      document.getElementById('task-status-input').value   = t?.status      || 'pendiente';
-      document.getElementById('task-due-input').value      = t ? (t.due_date || '') : presetDue;
-      if (isEdit) { loadTaskHistory(id); }
-      else {
-        document.getElementById('task-history').style.display = 'none';
-        document.getElementById('task-history-list').innerHTML = '';
-      }
-      modal.style.display = 'flex';
-      setTimeout(() => document.getElementById('task-title-input')?.focus(), 60);
-    };
-
-    window.closeTaskModal = function() {
-      const modal = document.getElementById('task-modal');
-      if (modal) modal.style.display = 'none';
-    };
-
-    window.submitTask = async function() {
-      if (!requireAdmin()) return;
-      const title  = document.getElementById('task-title-input').value.trim();
-      const errEl  = document.getElementById('task-modal-error');
-      if (!title) { errEl.textContent = 'El título es obligatorio.'; errEl.style.display = 'block'; return; }
-      errEl.style.display = 'none';
-      const id  = document.getElementById('task-id-input').value;
-      const btn = document.getElementById('task-submit-btn');
-      btn.textContent = 'Guardando…'; btn.disabled = true;
-
-      const rawAssignee = document.getElementById('task-assignee-input').value.trim();
-      const prevStatus  = id ? D.tasks.find(x => x.id === id)?.status : null;
-      const payload = {
-        title,
-        next_step:   document.getElementById('task-next-input').value.trim() || null,
-        description: document.getElementById('task-desc-input').value.trim() || null,
-        assignee:    rawAssignee ? canonAssignee(rawAssignee) : null,
-        priority:    document.getElementById('task-prio-input').value,
-        status:      document.getElementById('task-status-input').value,
-        due_date:    document.getElementById('task-due-input').value || null,
-        updated_at:  new Date().toISOString(),
-      };
-
-      const result = id
-        ? await sb.from('tasks').update(payload).eq('id', id)
-        : await sb.from('tasks').insert(payload);
-
-      if (result.error) {
-        errEl.textContent = result.error.message;
-        errEl.style.display = 'block';
-        btn.textContent = 'Guardar'; btn.disabled = false;
-        return;
-      }
-      if (id) await logTaskStatusChange(id, prevStatus, payload.status);
-      btn.textContent = 'Guardar'; btn.disabled = false;
-      closeTaskModal();
-      await loadAll();
-    };
-
-    window.cycleTaskStatus = async function(id, nextStatus) {
-      if (!requireAdmin()) return;
-      const prevStatus = D.tasks.find(x => x.id === id)?.status;
-      const { error } = await sb.from('tasks')
-        .update({ status: nextStatus, updated_at: new Date().toISOString() }).eq('id', id);
-      if (error) { showError(error.message); return; }
-      await logTaskStatusChange(id, prevStatus, nextStatus);
-      await loadAll();
-    };
-
-    window.deleteTask = async function(id) {
-      if (!requireAdmin()) return;
-      if (!confirm('¿Eliminar esta tarea?')) return;
-      const { error } = await sb.from('tasks').delete().eq('id', id);
-      if (error) { showError(error.message); return; }
-      await loadAll();
-    };
-
-    // Checkbox de "completada" — atajo directo a completado/pendiente, en
-    // paralelo al chip de estado (que sigue permitiendo el ciclo completo con
-    // en_progreso). Al destildar vuelve a pendiente, igual que hace el ciclo.
-    window.toggleTaskDone = async function(id, checked) {
-      if (!requireAdmin()) return;
-      const prevStatus = D.tasks.find(x => x.id === id)?.status;
-      const newStatus  = checked ? 'completado' : 'pendiente';
-      const { error } = await sb.from('tasks')
-        .update({ status: newStatus, updated_at: new Date().toISOString() }).eq('id', id);
-      if (error) { showError(error.message); return; }
-      await logTaskStatusChange(id, prevStatus, newStatus);
-      await loadAll();
-    };
-
-    // Reasignar responsable — desde el <select> de la tarjeta o desde un drop.
-    // rawAssignee puede ser un nombre canónico, "" (Sin asignar) o el nombre
-    // de la columna donde se soltó la tarjeta.
-    window.reassignTask = async function(id, rawAssignee) {
-      if (!requireAdmin()) return;
-      const canon = canonAssignee(rawAssignee);
-      const value = canon === UNASSIGNED ? null : canon;
-      const { error } = await sb.from('tasks')
-        .update({ assignee: value, updated_at: new Date().toISOString() }).eq('id', id);
-      if (error) { showError(error.message); return; }
-      await loadAll();
-    };
-
-    window.dropTaskOnAssignee = async function(event, personName) {
-      event.preventDefault();
-      const id = event.dataTransfer.getData('text/plain');
-      if (!id) return;
-      await reassignTask(id, personName);
-    };
-
-    // Cambiar prioridad — desde un drop en el tablero agrupado por prioridad.
-    window.reprioritizeTask = async function(id, priority) {
-      if (!requireAdmin()) return;
-      const { error } = await sb.from('tasks')
-        .update({ priority, updated_at: new Date().toISOString() }).eq('id', id);
-      if (error) { showError(error.message); return; }
-      await loadAll();
-    };
-
-    window.dropTaskOnPriority = async function(event, priority) {
-      event.preventDefault();
-      const id = event.dataTransfer.getData('text/plain');
-      if (!id) return;
-      await reprioritizeTask(id, priority);
-    };
-
-    window.setTaskStatusFilter   = function(s) { activeTaskStatus   = s; render(); };
-    window.setTaskAssigneeFilter = function(a) { activeTaskAssignee = a; render(); };
-    window.shiftTaskWeek         = function(d) { taskWeekOffset    += d; render(); };
-    window.goTaskWeek            = function(o) { taskWeekOffset     = o; render(); };
-    window.setTaskView           = function(v) {
-      taskView = v;
-      localStorage.setItem('spec-task-view', v);
-      render();
-    };
-    window.setTaskGroupBy        = function(g) {
-      taskGroupBy = g;
-      localStorage.setItem('spec-task-group', g);
-      render();
-    };
-
-    // ── Export ─────────────────────────────────────────────────────────
-    function tareasExportRows() {
-      const d = window._tareasExportData || { rows: [], ws: new Date(), we: new Date(), order: [] };
-      const today = new Date(); today.setHours(0,0,0,0);
-      return d.rows.map(t => {
-        const due = dueOf(t);
-        const origen = !t.due_date ? 'Sin fecha' : (due < d.ws && isOpenTask(t) ? 'Arrastre' : 'De la semana');
-        return {
-          responsable: canonAssignee(t.assignee),
-          title: t.title || '',
-          next_step: t.next_step || '',
-          priority: TASK_PRIO_LABEL[t.priority] || t.priority || '',
-          status: TASK_STATUS_LABEL[t.status] || t.status || '',
-          due: t.due_date ? t.due_date.split('-').reverse().join('/') : '',
-          origen,
-        };
-      });
-    }
-
-    window.exportTareasExcel = function() {
-      const d    = window._tareasExportData || { ws:new Date(), we:new Date() };
-      const rows = tareasExportRows();
-      const headers = ['Responsable','Tarea','Próximo Paso','Prioridad','Estado','Vence','Origen'];
-      downloadXlsx(`tareas_semana_${ymd(d.ws)}.xlsx`, 'Tareas', headers,
-        rows.map(r => [r.responsable, r.title, r.next_step, r.priority, r.status, r.due, r.origen]));
-    };
-
-    window.exportTareasPDF = function() {
-      const d    = window._tareasExportData || { ws:new Date(), we:new Date(), order:[] };
-      const rows = tareasExportRows();
-      const escP = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-      // Agrupado por responsable: el PDF impreso refleja el tablero, no una tabla plana
-      const byPerson = {};
-      for (const r of rows) (byPerson[r.responsable] = byPerson[r.responsable] || []).push(r);
-      const people = (d.order || []).filter(p => byPerson[p]).concat(
-        Object.keys(byPerson).filter(p => !(d.order||[]).includes(p)));
-      const blocks = people.map(p => `
-        <h3>${escP(p)} <span class="cnt">${byPerson[p].length} tarea${byPerson[p].length!==1?'s':''}</span></h3>
-        <table>
-          <colgroup><col style="width:30%"><col style="width:30%"><col style="width:11%"><col style="width:13%"><col style="width:16%"></colgroup>
-          <thead><tr><th>Tarea</th><th>Próximo paso</th><th>Prioridad</th><th>Estado</th><th>Vence</th></tr></thead>
-          <tbody>${byPerson[p].map(r => `<tr>
-            <td>${escP(r.title)}</td><td>${escP(r.next_step)}</td>
-            <td>${escP(r.priority)}</td><td>${escP(r.status)}</td>
-            <td>${escP(r.due)}${r.origen==='Arrastre'?' ⚠':''}${r.origen==='Sin fecha'?'—':''}</td>
-          </tr>`).join('')}</tbody>
-        </table>`).join('');
-      const win = window.open('', '_blank');
-      win.document.write(`<!DOCTYPE html><html lang="es"><head>
-        <meta charset="UTF-8">
-        <title>Planificación del equipo — ${weekRangeLabel(d.ws, d.we)}</title>
-        <style>
-          body{font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#111;margin:20px}
-          h2{font-size:15px;margin-bottom:3px}
-          h3{font-size:12px;margin:16px 0 5px;padding-bottom:3px;border-bottom:1.5px solid #1e2235}
-          h3 .cnt{font-weight:400;color:#666;font-size:10px}
-          p.meta{font-size:10px;color:#666;margin-bottom:14px}
-          table{width:100%;border-collapse:collapse;table-layout:fixed}
-          th{background:#1e2235;color:#fff;padding:5px 7px;text-align:left;font-size:9.5px;letter-spacing:0.04em;font-weight:700}
-          td{padding:5px 7px;border-bottom:1px solid #e5e7eb;vertical-align:top;word-break:break-word}
-          tr:nth-child(even) td{background:#f9fafb}
-          @page{margin:15mm}
-          @media print{body{margin:0} h3{page-break-after:avoid}}
-        </style>
-      </head><body>
-        <h2>Planificación del equipo — Grupo SPEC</h2>
-        <p class="meta">Semana ${isoWeekNum(d.ws)} · ${weekRangeLabel(d.ws, d.we)} &nbsp;·&nbsp; Exportado: ${new Date().toLocaleString('es-AR')} &nbsp;·&nbsp; ${rows.length} tarea${rows.length!==1?'s':''}</p>
-        ${blocks || '<p>Sin tareas para esta semana.</p>'}
-        <script>window.onload=()=>window.print();<\/script>
-      </body></html>`);
-      win.document.close();
-    };
 
     // ── SECCIÓN: ACTIVIDADES EQUIPO ─────────────────────────────────────
     const ACT_PERIODS = [
@@ -3096,7 +2885,7 @@
     // completo (no filtrado) — así el color de una categoría nunca cambia al
     // aplicar filtros, solo depende de su volumen global. Más allá de las
     // primeras 6 categorías, todas comparten el gris neutro "Otros".
-    const ACT_COLORS = ['var(--acc)','var(--acc2)','var(--acc3)','var(--success)','var(--warn)','var(--danger)'];
+    const ACT_COLORS = ['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)','var(--c6)']; // orden validado (ver --c1..--c8)
     const ACT_OTHER_COLOR = 'var(--t3)';
     function buildActivityColorMap(allActivities) {
       const totals = {};
@@ -3117,7 +2906,8 @@
     }
 
     function categoryBadge(cat, color) {
-      return `<span style="display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:5px;font-size:10px;font-weight:700;letter-spacing:0.03em;background:${color}22;border:1px solid ${color}44;color:${color}">
+      // color-mix: ACT_COLORS son variables CSS, no hex — concatenar "22" no da un color válido.
+      return `<span style="display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:5px;font-size:10px;font-weight:700;letter-spacing:0.03em;background:color-mix(in srgb, ${color} 13%, transparent);border:1px solid color-mix(in srgb, ${color} 35%, transparent);color:var(--t1)">
         <span style="width:6px;height:6px;border-radius:50%;background:${color};flex-shrink:0"></span>${esc(cat)}
       </span>`;
     }
